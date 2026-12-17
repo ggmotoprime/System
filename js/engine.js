@@ -10,7 +10,7 @@ function addDays(dateStr, n) {
   return d.toISOString().substring(0, 10);
 }
 function getWN(date) {
-  const d = new Date(date + 'T12:00:00'), j = new Date(d.getFullYear(), 0, 1);
+  const d = new Date(getWS(date) + 'T12:00:00'), j = new Date(d.getFullYear(), 0, 1);
   return Math.ceil(((d - j) / 86400000 + j.getDay() + 1) / 7);
 }
 function getWS(today, off = 0) {
