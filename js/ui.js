@@ -558,7 +558,7 @@ function renderBoss(today) {
   if (bd.declared === 'won') {
     res.innerHTML = `<div class="boss-won">⚔️ BOSS VAINCU — +${boss.r} PD !</div>`;
   } else if (bd.declared === 'failed') {
-        res.innerHTML = '<div class="boss-failed">💀 Boss échoué cette semaine' + (bd.penalty ? ' — -' + bd.penalty + ' PD' : '.') + '</div>';
+    res.innerHTML = '<div class="boss-failed">💀 Boss échoué cette semaine' + (bd.penalty ? ' — -' + bd.penalty + ' PD' : '.') + '</div>';
   } else if (hp === 0) {
     const btns = document.createElement('div'); btns.className='boss-btns';
     const winBtn = document.createElement('button'); winBtn.className='boss-btn win'; winBtn.textContent='✅ Boss vaincu';
