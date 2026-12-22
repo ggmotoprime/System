@@ -837,7 +837,7 @@ function getNextActionForAttr(attrId) {
   const quest = questIdx.map(i => getQuests()[i]).find(q => q && q.a === attrId);
   const state = quest ? S.getQState(weekKey, quest.n) : null;
   if (boss) {
-    const bd = S.boss()[w{boss.week}_{getWY(today)}];
+        const bd = S.boss()['w' + boss.week + '_' + getWY(today)];
     if (!bd || !bd.declared) return `Boss cette semaine : ${boss.i} ${boss.n} → +${BOSS_PA_BY_DIFF[boss.d]||60} PA si vaincu`;
   }
   if (quest && state && state.state === 'pending') return `Quête disponible : ${quest.i} ${quest.n} → +${QUEST_PA_BY_DIFF[quest.diff]||30} PA`;
