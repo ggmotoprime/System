@@ -160,8 +160,9 @@ function computeXP() {
   }
 
   // Boss vaincus
-  Object.values(S.boss()).forEach(b => {
+    Object.values(S.boss()).forEach(b => {
     if (b.declared === 'won' && b.reward) xp += b.reward;
+    if (b.declared === 'failed' && b.penalty) xp -= b.penalty;
   });
 
   // Quêtes validées
