@@ -221,7 +221,7 @@ function renderRegenBtn(today) {
   if (!editMode) return;
 
   const wn = getWN(today);
-  const yr = new Date().getFullYear();
+  const yr = getWY(today);
   const cached = getGeneratedQuests(wn, yr);
 
   const btn = document.createElement('button');
@@ -460,10 +460,14 @@ function renderRanksPanel() {
 }
 
 // ── BOSS ──
-function getBossByWeek(wn) { return getBosses().find(b => b.week === wn) || null; }
+function getBossByWeek(wn) {
+  // Les boss démarrent le 28 décembre 2026 (début de la S1)
+  if (toDay() < '2026-12-28' && wn === getWN(toDay())) return null;
+  return getBosses().find(b => b.week === wn) || null;
+}
 
 function renderBoss(today) {
-  const curWN = getWN(today), yr = new Date().getFullYear();
+  const curWN = getWN(today), yr = getWY(today);
   const selectedWN = parseInt(localStorage.getItem('ht_boss_wn') || String(curWN));
   const wn = selectedWN, key = `w${wn}_${yr}`;
   const boss = getBossByWeek(wn);
@@ -592,7 +596,7 @@ function declareBoss(result, key, rewardOrAttr) {
 
 // ── QUÊTES ──
 function getQKey(today) {
-  const wn=getWN(today), yr=new Date().getFullYear();
+  const wn=getWN(today), yr=getWY(today);
   return `qw${wn}_${yr}`;
 }
 function computeQIndices(weekNum) {
@@ -616,7 +620,7 @@ function renderQuests(today) {
   if (!el) return;
 
   const wn = getWN(today);
-  const yr = new Date().getFullYear();
+  const yr = getWY(today);
   const weekKey = getQKey(today);
 
   // Utilise les quêtes générées si disponibles, sinon génère
@@ -833,7 +837,7 @@ function getNextActionForAttr(attrId) {
   const quest = questIdx.map(i => getQuests()[i]).find(q => q && q.a === attrId);
   const state = quest ? S.getQState(weekKey, quest.n) : null;
   if (boss) {
-    const bd = S.boss()[`w${boss.week}_${new Date().getFullYear()}`];
+    const bd = S.boss()[w{boss.week}_{getWY(today)}];
     if (!bd || !bd.declared) return `Boss cette semaine : ${boss.i} ${boss.n} → +${BOSS_PA_BY_DIFF[boss.d]||60} PA si vaincu`;
   }
   if (quest && state && state.state === 'pending') return `Quête disponible : ${quest.i} ${quest.n} → +${QUEST_PA_BY_DIFF[quest.diff]||30} PA`;
@@ -842,7 +846,7 @@ function getNextActionForAttr(attrId) {
 
 function computeBossPA(attrId) {
   let total = 0;
-  const yr = new Date().getFullYear();
+  const yr = getWY(toDay());
   const bossData = S.boss();
   getBosses().forEach(boss => {
     if (boss.a !== attrId) return;
@@ -1107,7 +1111,7 @@ function renderGuide() {
 
 // ── BOSS CALENDAR ──
 function renderBossCalendar() {
-  const today=toDay(), curWN=getWN(today), yr=new Date().getFullYear();
+  const today=toDay(), curWN=getWN(today), yr=getWY(today);
   const saved=S.boss(), bossList=getBosses();
   const container=document.getElementById('bosscal-content'); container.innerHTML='';
   const hdr=document.createElement('div'); hdr.style.cssText='display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;';
@@ -1439,7 +1443,7 @@ function showResetMenu() {
 }
 function confirmReset(type) { const labels={boss:'boss de la semaine',quests:'quêtes de la semaine',transactions:'historique boutique',all:'TOUT le système'}; showConfirmDialog(`Reset ${labels[type]||type} ?`,'Irréversible.',()=>doReset(type)); }
 function doReset(type) {
-  const t=toDay(), curWN=getWN(t), yr=new Date().getFullYear();
+  const t=toDay(), curWN=getWN(t), yr=getWY(t);
   if(type==='boss'){const selectedWN=parseInt(localStorage.getItem('ht_boss_wn')||String(curWN));const b=S.boss();delete b[`w${selectedWN}_${yr}`];S.saveBoss(b);renderBoss(t);}
   if(type==='quests'){S.clearQStates(getQKey(t));renderQuests(t);}
   if(type==='transactions'){S.saveTx([]);renderShop();}
@@ -1638,7 +1642,7 @@ function showContractPopup() {
 
   const today = toDay();
   const wn = getWN(today);
-  const yr = new Date().getFullYear();
+  const yr = getWY(today);
   const boss = getBossByWeek(wn);
 
   // Options engagement
