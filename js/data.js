@@ -166,7 +166,7 @@ const ATTRIBUTES = [
 
 const BOSS_PA_BY_DIFF   = { 'Normale':60, 'Difficile':130, 'Extreme':220, 'Legendaire':350, 'Mythique':500 };
 const QUEST_PA_BY_DIFF  = { 'easy':30, 'medium':60, 'hard':100 };
-const SKILL_PA_MAP = {
+const SKILL_PA_MAP_OLD = {
   'Calisthenics':           'physique',
   'Endurance & Course':     'physique',
   'Force & Musculation':    'physique',
@@ -228,7 +228,7 @@ const BOSSES_OLD = [
   {n:"Faire toutes les prières à la mosquée",i:"🕌",d:"Difficile",l:"Les 5 prières à la mosquée, 7 jours de suite sans exception.",s:["Fajr mosquée lundi","Fajr mosquée mardi","Fajr mosquée mercredi","Fajr mosquée jeudi","Fajr mosquée vendredi","Fajr mosquée samedi","5 prières mosquée dimanche"],r:800,a:"spiritualite",week:56},
 ];
 
-const QUESTS_DEFAULT = [
+const QUESTS_OLD = [
   {i:'🏋️',n:'50 pompes d affilee',d:'Consecutives, sans pause.',diff:'hard',r:250,a:'physique'},
   {i:'🤸',n:'10 tractions d affilee',d:'Propres, consecutives.',diff:'hard',r:250,a:'physique'},
   {i:'🏃',n:'Courir 20km',d:'En une seule sortie.',diff:'hard',r:400,a:'physique'},
@@ -390,7 +390,7 @@ const MALUSES_DEFAULT = [
   {e:'⏰',n:'Arriver en retard par manque de discipline',c:150},
 ];
 
-const SKILLS_DATA_DEFAULT = [
+const SKILLS_OLD = [
   {cat:'Calisthenics',icon:'💪',items:['Faire 1 muscle-up strict','Faire 5 muscle-ups consecutifs','Tenir un front lever 5 secondes','Tenir un back lever 5 secondes','Faire un human flag 3 secondes','Tenir handstand 10s contre mur','Tenir un handstand libre 5 secondes','Faire un handstand push-up','Faire 20 tractions strictes','Faire 10 tractions a une main assistee','Faire 50 pompes consecutives','Faire des pompes diamant x30','Faire des archer push-ups x10 par cote','Tenir un L-sit 10 secondes au sol','Tenir un L-sit 5 secondes aux barres','Faire 20 dips aux barres paralleles','Faire un planche lean 3 secondes','Faire 10 pike push-ups','Realiser un backflip depuis le sol','Realiser un frontflip depuis le sol']},
   {cat:'Endurance & Course',icon:'🏃',items:['Courir 5km sans arreter','Courir 10km en moins d 1h','Courir un semi-marathon 21km','Finir un marathon 42km','Courir 5km en moins de 22 min','Faire 100 burpees en moins de 10 min','Nager 1km en continu','Nager 2km en continu','Faire 1000 sauts a la corde en continu','Marcher 30km en une journee','Marcher 50km en une journee','Faire du velo 50km en une sortie','Atteindre 10 000 pas par jour 30j','Faire 200 squats en une session','Faire une seance HIIT 20 min sans pause']},
   {cat:'Force & Musculation',icon:'🏋️',items:['Squatter 1x son propre poids de corps','Developpe couche 1x son poids de corps','Souleve de terre 1.5x son poids','10 repetitions squat avec 80kg','10 repetitions developpe couche 70kg','Overhead press avec 60kg','Bulgarian split squats x15 par jambe','Hip thrust avec charge maitrise','Face pulls correctement executes','Romanian deadlift technique propre','Faire 100 pompes en une journee','Faire 100 squats en une session','Faire 100 tractions en une journee','Faire 200 abdos en une session','Realiser programme 100 pompes en 6 semaines']},
