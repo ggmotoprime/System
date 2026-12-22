@@ -83,10 +83,10 @@ const BOSSES_DEFAULT = [
    l:'Zero nourriture transformee, tu cuisines tout. Tu realises a quel point ton alimentation depend de la facilite.',
    s:['Lundi : tout cuisine maison','Mardi : tout cuisine maison','Mercredi : tout cuisine maison','Jeudi : tout cuisine maison','Vendredi : tout cuisine maison','Samedi : tout cuisine maison','Dimanche : tout cuisine maison']},
 
-  {week:18,i:'🤝',n:'Service Significatif',d:'Difficile',a:'social',r:700,
-   l:'Rendre un service reel et couteux en temps a une personne differente chaque jour pendant 7 jours.',
-   s:['Lundi : service a la personne 1','Mardi : service a la personne 2','Mercredi : service a la personne 3','Jeudi : service a la personne 4','Vendredi : service a la personne 5','Samedi : service a la personne 6','Dimanche : service a la personne 7']},
-
+  {week:18,i:'⚖️',n:'Le Bouclier Juridique',d:'Difficile',a:'intelligence',r:700,
+   l:'Apprendre les lois et codes utiles dans la vie de tous les jours pour te proteger : police, achats, logement, travail. Sources fiables : Legifrance et service-public.fr. Ce n est pas un conseil juridique personnalise.',
+   s:['Lundi : les bases, hierarchie des lois et comment trouver un texte fiable','Mardi : police et controle d identite, tes droits et tes obligations','Mercredi : garde a vue, plainte et amendes, tes droits','Jeudi : achats et consommation, garanties, retractation, arnaques et litiges','Vendredi : logement, bail, caution et droits du locataire','Samedi : travail, banque et assurances, les reflexes a connaitre','Dimanche : fiche memo d une page par theme et test de revision']},
+  
   {week:19,i:'🤸',n:'Le Handstand',d:'Legendaire',a:'physique',r:1500,
    l:'Toute la semaine pour apprendre a tenir un handstand 10 secondes dimanche. Force, equilibre, depassement.',
    s:['Lundi : position dos au mur','Mardi : poirier face au mur','Mercredi : gainage et poignets','Jeudi : decoller un pied puis l autre du mur','Vendredi : essais libres 15 min','Samedi : repos et mobilite d epaules','Dimanche : tenir 10 secondes']},
