@@ -414,7 +414,7 @@ function renderXP() {
   const bXP = dates.reduce((a,d) => { let x = scoreDay(d)*10; if(isPerfect(d)) x+=150; return a+x; }, 0);
   const boXP = Object.values(S.boss()).filter(b=>b.declared==='won').reduce((a,b)=>a+(b.reward||0),0);
   const qXP  = computeQuestXP();
-  const mXP  = S.malus().reduce((a,m)=>a+m.amount,0);
+  const mXP  = S.malus().reduce((a,m)=>a+m.amount,0) + Object.values(S.boss()).filter(b=>b.declared==='failed').reduce((a,b)=>a+(b.penalty||0),0);
   const tXP  = S.tx().reduce((a,t)=>a+(t.amount||t.c||0),0);
   document.getElementById('xp-breakdown').innerHTML =
     `Habitudes <strong>+${bXP.toLocaleString()}</strong> · Boss <strong>+${boXP.toLocaleString()}</strong> · Quêtes <strong>+${qXP.toLocaleString()}</strong>`
@@ -558,7 +558,7 @@ function renderBoss(today) {
   if (bd.declared === 'won') {
     res.innerHTML = `<div class="boss-won">⚔️ BOSS VAINCU — +${boss.r} PD !</div>`;
   } else if (bd.declared === 'failed') {
-    res.innerHTML = `<div class="boss-failed">💀 Boss échoué cette semaine.</div>`;
+        res.innerHTML = '<div class="boss-failed">💀 Boss échoué cette semaine' + (bd.penalty ? ' — -' + bd.penalty + ' PD' : '.') + '</div>';
   } else if (hp === 0) {
     const btns = document.createElement('div'); btns.className='boss-btns';
     const winBtn = document.createElement('button'); winBtn.className='boss-btn win'; winBtn.textContent='✅ Boss vaincu';
