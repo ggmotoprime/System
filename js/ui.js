@@ -555,7 +555,7 @@ function renderBoss(today) {
 
   const res = document.getElementById('boss-result');
   res.innerHTML = '';
-  if (bd.declared === 'won') {
+    if (bd.declared === 'won') {
     res.innerHTML = `<div class="boss-won">⚔️ BOSS VAINCU — +${boss.r} PD !</div>`;
   } else if (bd.declared === 'failed') {
     res.innerHTML = '<div class="boss-failed">💀 Boss échoué cette semaine' + (bd.penalty ? ' — -' + bd.penalty + ' PD' : '.') + '</div>';
@@ -587,10 +587,11 @@ function declareBoss(result, key, rewardOrAttr) {
   if (result === 'won') {
     s[key].reward = rewardOrAttr;
   } else {
-        // Pénalité de PD (réduite par le passif Résilience du rang C)
+    // Pénalité de PD (réduite par le passif Résilience du rang C)
     s[key].penalty = hasPassif('resilience') ? 150 : 300;
     // Séquelle sur l'attribut du boss
     addSequelle('boss_fail', rewardOrAttr, toDay());
+  }
   S.saveBoss(s);
   renderBoss(toDay()); renderXP(); updateChronicles(toDay());
 }
