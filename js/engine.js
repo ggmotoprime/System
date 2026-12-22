@@ -488,7 +488,7 @@ function updateChronicles(today) {
   });
   getBosses().forEach(boss => {
         const yr = getWY(today);
-    const bKey = `w${boss.week}_${yr}`;
+        const bKey = 'w' + boss.week + '_' + yr;
     const bd = S.boss()[bKey];
     const key = `boss_won_${bKey}`;
     if (bd && bd.declared === 'won' && !existingTexts.has(key)) {
