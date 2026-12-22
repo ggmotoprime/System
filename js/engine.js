@@ -9,9 +9,21 @@ function addDays(dateStr, n) {
   d.setDate(d.getDate() + n);
   return d.toISOString().substring(0, 10);
 }
+// Année de la semaine (la semaine qui contient le 1er janvier appartient à la nouvelle année)
+function getWY(date) {
+  const mon = new Date(getWS(date) + 'T12:00:00');
+  const sun = new Date(mon); sun.setDate(sun.getDate() + 6);
+  return sun.getFullYear();
+}
+
+// Numéro de semaine : la semaine du 1er janvier = semaine 1, du lundi au dimanche
 function getWN(date) {
-  const d = new Date(getWS(date) + 'T12:00:00'), j = new Date(d.getFullYear(), 0, 1);
-  return Math.ceil(((d - j) / 86400000 + j.getDay() + 1) / 7);
+  const mon = new Date(getWS(date) + 'T12:00:00');
+  const jan1 = new Date(getWY(date), 0, 1, 12);
+  const dow = jan1.getDay();
+  const firstMon = new Date(jan1);
+  firstMon.setDate(jan1.getDate() - (dow === 0 ? 6 : dow - 1));
+  return Math.round((mon - firstMon) / (7 * 86400000)) + 1;
 }
 function getWS(today, off = 0) {
   const d = new Date(today + 'T12:00:00'), dow = d.getDay();
