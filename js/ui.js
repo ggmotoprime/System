@@ -587,9 +587,10 @@ function declareBoss(result, key, rewardOrAttr) {
   if (result === 'won') {
     s[key].reward = rewardOrAttr;
   } else {
+        // Pénalité de PD (réduite par le passif Résilience du rang C)
+    s[key].penalty = hasPassif('resilience') ? 150 : 300;
     // Séquelle sur l'attribut du boss
     addSequelle('boss_fail', rewardOrAttr, toDay());
-  }
   S.saveBoss(s);
   renderBoss(toDay()); renderXP(); updateChronicles(toDay());
 }
