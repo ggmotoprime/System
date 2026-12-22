@@ -315,7 +315,7 @@ function computeSubPA() {
   // ── Boss vaincus → PA sur l'attribut du boss ──
   const bossData = S.boss();
   getBosses().forEach(boss => {
-    for (let y = new Date().getFullYear() - 1; y <= new Date().getFullYear(); y++) {
+        for (let y = getWY(toDay()) - 1; y <= getWY(toDay()); y++) {
       const key = `w${boss.week}_${y}`;
       const bd = bossData[key];
       if (bd && bd.declared === 'won') {
@@ -487,7 +487,7 @@ function updateChronicles(today) {
     }
   });
   getBosses().forEach(boss => {
-    const yr = new Date().getFullYear();
+        const yr = getWY(today);
     const bKey = `w${boss.week}_${yr}`;
     const bd = S.boss()[bKey];
     const key = `boss_won_${bKey}`;
@@ -616,8 +616,10 @@ function saveGeneratedQuests(wn, yr, data) {
 
 function generateWeeklyQuests(forceRegen = false) {
   const today = toDay();
-  const wn = getWN(today);
-  const yr = new Date().getFullYear();
+    const wn = getWN(today);
+  const yr = getWY(today);
+
+  // Si déjà généré cette semaine et pas de force → retourner le cache
 
   // Si déjà généré cette semaine et pas de force → retourner le cache
   if (!forceRegen) {
@@ -850,7 +852,7 @@ const RULE_LABELS = {
 
 function getWeekKey(date) {
   const d = new Date(date + 'T12:00:00');
-  const yr = d.getFullYear();
+    const yr = getWY(date);
   const wn = getWN(date);
   return `${yr}-W${String(wn).padStart(2,'0')}`;
 }
@@ -894,7 +896,7 @@ function checkAndGenerateReport() {
 
 function generateWeeklyReport(today) {
   const wn = getWN(today);
-  const yr = new Date().getFullYear();
+  const yr = getWY(today);
   const weekKey = getWeekKey(today);
 
   // ── Données des 7 derniers jours ──
@@ -1199,9 +1201,8 @@ function buildContractBilan(date) {
   const contract = getStoredContract(date);
   if (!contract) return null;
 
-  const wn = getWN(date);
-  const yr = new Date().getFullYear();
-
+    const wn = getWN(date);
+  const yr = getWY(date);
   // Taux de complétion de la semaine
   const days = [];
   for (let i = 6; i >= 0; i--) {
