@@ -286,11 +286,12 @@ function computeSubPA() {
     }
 
     // ── Combos quotidiens ──
-    // Combo physique : Sport + Pushup le même jour
-    if (day['Sport'] && day['Pull up'])
+    // Combo physique : Sport + Pull up le même jour
+    if (day['Sport'] && day['Pull up']) {
       pa.phy_force     += 3;
       pa.phy_endurance += 2;
     }
+    // Combo spirituel : Coran + Priere + Islam le même jour
     // Combo spirituel : Coran + Priere + Islam le même jour
     if (day['Coran'] && day['Priere'] && day['Islam']) {
       pa.spi_salat     += 4;
