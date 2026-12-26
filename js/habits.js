@@ -85,6 +85,96 @@ function toggleHabit(date, h) {
   try { checkAwakening(); } catch (e) {}
 }
 
+// ══════════════════════════════════════════════
+// PULL UP — objectif qui monte chaque semaine, avec décharge
+// ══════════════════════════════════════════════
+const PULLUP_BASE = 7;              // objectif de la semaine 1 (ton max actuel)
+const PULLUP_STEP = 1;              // +1 par semaine
+const PULLUP_DELOAD_EVERY = 4;      // semaine de décharge toutes les 4 semaines
+const PULLUP_DELOAD_FACTOR = 0.75;  // objectif réduit à 75 % cette semaine-là
+const PULLUP_STORE_KEY = 'ht_pullups';   // { 'AAAA-MM-JJ': nombre }
+let pullupModalDate = null;
+
+function pullupWeek(dateStr) {
+  const start = new Date(GAME_START + 'T12:00:00'), d = new Date(dateStr + 'T12:00:00');
+  const days = Math.round((d - start) / 86400000);
+  return Math.max(1, Math.floor(days / 7) + 1);
+}
+function pullupIsDeload(dateStr) { return pullupWeek(dateStr) % PULLUP_DELOAD_EVERY === 0; }
+function pullupTarget(dateStr) {
+  const w = pullupWeek(dateStr);
+  const full = PULLUP_BASE + (w - 1) * PULLUP_STEP;
+  return pullupIsDeload(dateStr) ? Math.round(full * PULLUP_DELOAD_FACTOR) : full;
+}
+function loadPullups() {
+  try { return JSON.parse(localStorage.getItem(PULLUP_STORE_KEY) || '{}'); } catch (e) { return {}; }
+}
+function pullupCount(dateStr) { return loadPullups()[dateStr] || 0; }
+function pullupTotal() { return Object.values(loadPullups()).reduce((a, n) => a + (n || 0), 0); }
+
+// Enregistre le nombre de tractions du jour et coche l'habitude si l'objectif est atteint
+function setPullups(dateStr, n) {
+  n = Math.max(0, Math.min(999, Math.round(n)));
+  const pu = loadPullups();
+  if (n > 0) pu[dateStr] = n; else delete pu[dateStr];
+  localStorage.setItem(PULLUP_STORE_KEY, JSON.stringify(pu));
+  const store = loadHabits();
+  if (!store[dateStr]) store[dateStr] = {};
+  store[dateStr]['Pull up'] = n >= pullupTarget(dateStr);
+  saveHabits(store);
+  rebuildAllData();
+  renderToday();
+  updatePullupModal();
+  try { checkAwakening(); } catch (e) {}
+}
+
+function openPullupModal(dateStr) {
+  pullupModalDate = dateStr;
+  let ov = document.getElementById('pu-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'pu-overlay';
+    ov.className = 'pu-overlay';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) closePullupModal(); });
+  }
+  ov.style.display = 'flex';
+  updatePullupModal();
+}
+function closePullupModal() {
+  const ov = document.getElementById('pu-overlay');
+  if (ov) ov.style.display = 'none';
+  pullupModalDate = null;
+}
+function updatePullupModal() {
+  const ov = document.getElementById('pu-overlay');
+  if (!ov || !pullupModalDate) return;
+  const date = pullupModalDate, n = pullupCount(date), t = pullupTarget(date), w = pullupWeek(date);
+  const pct = Math.min(100, Math.round(n / t * 100));
+  const reached = n >= t;
+  const dayLbl = date === toDay() ? 'aujourd\'hui' : new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  ov.innerHTML =
+    '<div class="pu-panel">' +
+      '<div class="pu-head"><span>Pull up · ' + dayLbl + '</span><button type="button" class="pu-x" data-pu="close" aria-label="Fermer">×</button></div>' +
+      '<div class="pu-sub">Semaine ' + w + ' · objectif ' + t + ' par jour' + (pullupIsDeload(date) ? ' · semaine de décharge' : '') + '</div>' +
+      '<div class="pu-count' + (reached ? ' ok' : '') + '">' + n + '<small> / ' + t + '</small></div>' +
+      '<div class="pu-bar"><div class="pu-fill" style="width:' + pct + '%"></div></div>' +
+      '<div class="pu-btns">' +
+        '<button type="button" class="pu-b" data-add="1">+1</button>' +
+        '<button type="button" class="pu-b" data-add="5">+5</button>' +
+        '<button type="button" class="pu-b" data-add="10">+10</button>' +
+      '</div>' +
+      '<div class="pu-btns">' +
+        '<button type="button" class="pu-b sec" data-add="-1">−1</button>' +
+        '<button type="button" class="pu-b ok" data-pu="done">✅ Objectif fait (' + t + ')</button>' +
+      '</div>' +
+      '<div class="pu-foot">Total depuis le début : ' + pullupTotal() + ' tractions</div>' +
+    '</div>';
+  ov.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => setPullups(date, pullupCount(date) + parseInt(b.dataset.add, 10))));
+  ov.querySelectorAll('[data-pu="done"]').forEach(b => b.addEventListener('click', () => { setPullups(date, Math.max(pullupCount(date), t)); closePullupModal(); }));
+  ov.querySelectorAll('[data-pu="close"]').forEach(b => b.addEventListener('click', closePullupModal));
+}
+
 // ── Affichage des habitudes du jour (cliquables) ──
 function renderTodayChips(t) {
   const el = document.getElementById('today-chips');
@@ -111,7 +201,8 @@ function renderTodayChips(t) {
     return '<div class="habit-chip tappable' + (done ? ' done' : '') + '" role="button" aria-pressed="' + done + '" data-h="' + h + '" style="' +
       (done ? 'border-color:' + c + '30;background:' + c + '08;' : '') + '">' +
       '<div class="h-dot" style="' + (done ? 'background:' + c + ';border-color:transparent;' : 'border-color:' + c + '50;') + '"></div>' +
-      '<span style="' + (done ? 'color:' + c + ';font-weight:600;font-size:.73rem;' : '') + '">' + h + '</span></div>';
+      '<span style="' + (done ? 'color:' + c + ';font-weight:600;font-size:.73rem;' : '') + '">' + h +
+      (h === 'Pull up' ? ' <small style="opacity:.75;font-weight:500">' + pullupCount(date) + '/' + pullupTarget(date) + '</small>' : '') + '</span></div>';
   }).join('');
 
   el.innerHTML = html;
@@ -123,7 +214,9 @@ function renderTodayChips(t) {
     });
   });
   el.querySelectorAll('.habit-chip').forEach(c => {
-    c.addEventListener('click', () => toggleHabit(date, c.dataset.h));
+    c.addEventListener('click', () => {
+      if (c.dataset.h === 'Pull up') openPullupModal(date); else toggleHabit(date, c.dataset.h);
+    });
   });
 }
 
@@ -138,6 +231,24 @@ if (typeof document !== 'undefined') {
     '.hday-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(58,168,255,.08)}' +
     '.hday-note{grid-column:1/-1;flex-basis:100%;width:100%;font-size:.72rem;color:var(--muted);padding:.2rem 0 .4rem}' +
     '#logout-btn{display:none}' +
+    '.pu-overlay{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;padding:0}' +
+    '@media (min-width:600px){.pu-overlay{align-items:center}}' +
+    '.pu-panel{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border2);border-radius:16px 16px 0 0;padding:1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom,0px));color:var(--text)}' +
+    '@media (min-width:600px){.pu-panel{border-radius:14px}}' +
+    '.pu-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.95rem;text-transform:capitalize}' +
+    '.pu-x{background:none;border:none;color:var(--text2);font-size:1.6rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px}' +
+    '.pu-sub{font-size:.74rem;color:var(--text2);margin:.1rem 0 .6rem}' +
+    '.pu-count{font-size:3rem;font-weight:700;text-align:center;line-height:1.1;font-family:\'DM Mono\',monospace}' +
+    '.pu-count small{font-size:1.1rem;font-weight:500;color:var(--text2)}' +
+    '.pu-count.ok{color:var(--green,#22c55e)}' +
+    '.pu-bar{height:8px;border-radius:6px;background:var(--surface3,#222);overflow:hidden;margin:.6rem 0 .9rem}' +
+    '.pu-fill{height:100%;background:var(--accent);transition:width .2s}' +
+    '.pu-btns{display:flex;gap:8px;margin-bottom:8px}' +
+    '.pu-b{flex:1;min-height:52px;font:inherit;font-size:1.05rem;font-weight:600;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.pu-b:active{transform:scale(.97)}' +
+    '.pu-b.sec{flex:0 0 28%;color:var(--text2)}' +
+    '.pu-b.ok{border-color:rgba(34,197,94,.5);color:#22c55e;background:rgba(34,197,94,.08)}' +
+    '.pu-foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:.5rem}' +
     '@media (prefers-reduced-motion:reduce){.habit-chip.tappable{transition:none}}';
   document.head.appendChild(st);
 }
