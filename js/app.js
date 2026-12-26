@@ -74,11 +74,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── Attributs ──
   document.getElementById('reset-attr-btn').addEventListener('click', () => confirmReset('attributes'));
 
-  // ── Auto-connexion si DB déjà sauvegardée ──
-  const db = S.db();
-  if (db) {
-    document.getElementById('db-input').value = db;
-    curDbId = db;
-    connect();
-  }
+  // ── Démarrage direct (plus de Notion) ──
+  connect();
 });
