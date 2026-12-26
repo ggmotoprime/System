@@ -956,7 +956,7 @@ function generateWeeklyReport(today) {
     const paThisWeek = days.reduce((acc, d) => {
       if (!d.data) return acc;
       let pa = 0;
-      if (a.id === 'physique')     { if (d.data['Sport']) pa += 3; if (d.data['Pull up']) pa += 2; if (d.data['Sport'] && d.data['Pull up']) pa += 3;
+      if (a.id === 'physique')     { if (d.data['Sport']) pa += 3; if (d.data['Pull up']) pa += 2; if (d.data['Sport'] && d.data['Pull up']) pa += 3; }
       if (a.id === 'nutrition')    { if (d.data['Nutrition']) pa += 3; }
       if (a.id === 'spiritualite') { if (d.data['Priere']) pa += 3; if (d.data['Coran']) pa += 3; if (d.data['Islam']) pa += 2; if (d.data['Coran'] && d.data['Priere'] && d.data['Islam']) pa += 13; }
       if (a.id === 'intelligence') { if (d.data['Arabe']) pa += 3; if (d.data['Skill']) pa += 2; if (d.data['Chess']) pa += 3; if (d.data['Arabe'] && d.data['Chess'] && d.data['Skill']) pa += 10; }
