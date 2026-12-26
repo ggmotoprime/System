@@ -50,11 +50,13 @@ function rebuildAllData() {
   const store = loadHabits();
   const today = toDay();
   const start = today < GAME_START ? today : GAME_START;   // avant le départ : mode essai (aujourd'hui seulement)
+  const sp = loadSport();
   const out = {};
   for (let d = new Date(start + 'T12:00:00'); habitIso(d) <= today; d.setDate(d.getDate() + 1)) {
     const s = habitIso(d);
     out[s] = {};
     HABITS.forEach(h => { out[s][h] = !!(store[s] && store[s][h]); });
+    out[s]['Sport'] = sportCounts(s, sp);      // Sport : séance, ou repos (2 max par semaine)
   }
   allData = out;
 }
@@ -83,6 +85,100 @@ function toggleHabit(date, h) {
   rebuildAllData();
   renderToday();
   try { checkAwakening(); } catch (e) {}
+}
+
+// ══════════════════════════════════════════════
+// SPORT — 3 états : séance / repos / rien (5 séances par semaine, 2 repos qui valident)
+// ══════════════════════════════════════════════
+const SPORT_TARGET = 5;            // séances visées par semaine
+const SPORT_MAX_REST = 2;          // repos qui valident la journée, par semaine (lundi → dimanche)
+const SPORT_STORE_KEY = 'ht_sport';   // { 'AAAA-MM-JJ': 'seance' | 'repos' }
+let sportModalDate = null;
+
+function habitWeekStart(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00'), dow = d.getDay();
+  d.setDate(d.getDate() - (dow === 0 ? 6 : dow - 1));
+  return habitIso(d);
+}
+function loadSport() {
+  try { return JSON.parse(localStorage.getItem(SPORT_STORE_KEY) || '{}'); } catch (e) { return {}; }
+}
+// Nombre de repos pris cette semaine AVANT ce jour
+function sportRestsBefore(dateStr, sp) {
+  let n = 0;
+  for (let d = habitWeekStart(dateStr); d < dateStr; d = habitShift(d, 1)) { if (sp[d] === 'repos') n++; }
+  return n;
+}
+// La journée Sport est-elle validée ?
+function sportCounts(dateStr, sp) {
+  const st = (sp || loadSport())[dateStr];
+  if (st === 'seance') return true;
+  if (st === 'repos') return sportRestsBefore(dateStr, sp || loadSport()) < SPORT_MAX_REST;
+  return false;
+}
+// Bilan de la semaine qui contient ce jour
+function sportStateOf(dateStr) { return loadSport()[dateStr] || null; }
+function sportWeekStats(dateStr) {
+  const sp = loadSport();
+  let seances = 0, repos = 0;
+  const mon = habitWeekStart(dateStr);
+  for (let i = 0; i < 7; i++) {
+    const st = sp[habitShift(mon, i)];
+    if (st === 'seance') seances++;
+    else if (st === 'repos') repos++;
+  }
+  return { seances: seances, repos: repos };
+}
+function setSport(dateStr, state) {
+  const sp = loadSport();
+  if (state) sp[dateStr] = state; else delete sp[dateStr];
+  localStorage.setItem(SPORT_STORE_KEY, JSON.stringify(sp));
+  rebuildAllData();
+  renderToday();
+  updateSportModal();
+  try { checkAwakening(); } catch (e) {}
+}
+
+function openSportModal(dateStr) {
+  sportModalDate = dateStr;
+  let ov = document.getElementById('sp-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'sp-overlay';
+    ov.className = 'pu-overlay';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) closeSportModal(); });
+  }
+  ov.style.display = 'flex';
+  updateSportModal();
+}
+function closeSportModal() {
+  const ov = document.getElementById('sp-overlay');
+  if (ov) ov.style.display = 'none';
+  sportModalDate = null;
+}
+function updateSportModal() {
+  const ov = document.getElementById('sp-overlay');
+  if (!ov || !sportModalDate) return;
+  const date = sportModalDate, st = loadSport()[date] || null, wk = sportWeekStats(date);
+  const dayLbl = date === toDay() ? 'aujourd\'hui' : new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  let note = '';
+  if (st === 'repos' && !sportCounts(date)) note = '<div class="pu-warn">Repos n°' + (sportRestsBefore(date, loadSport()) + 1) + ' de la semaine : il ne valide pas la journée (' + SPORT_MAX_REST + ' maximum).</div>';
+  ov.innerHTML =
+    '<div class="pu-panel">' +
+      '<div class="pu-head"><span>Sport · ' + dayLbl + '</span><button type="button" class="pu-x" data-sp="close" aria-label="Fermer">×</button></div>' +
+      '<div class="pu-sub">Cette semaine : ' + wk.seances + '/' + SPORT_TARGET + ' séances · ' + wk.repos + '/' + SPORT_MAX_REST + ' repos</div>' +
+      '<div class="pu-btns col">' +
+        '<button type="button" class="pu-b' + (st === 'seance' ? ' on' : '') + '" data-state="seance">💪 Séance faite</button>' +
+        '<button type="button" class="pu-b' + (st === 'repos' ? ' on' : '') + '" data-state="repos">😴 Jour de repos</button>' +
+        '<button type="button" class="pu-b sec" data-state="">Rien (effacer)</button>' +
+      '</div>' + note +
+    '</div>';
+  ov.querySelectorAll('[data-state]').forEach(b => b.addEventListener('click', () => {
+    setSport(date, b.dataset.state || null);
+    closeSportModal();
+  }));
+  ov.querySelectorAll('[data-sp="close"]').forEach(b => b.addEventListener('click', closeSportModal));
 }
 
 // ══════════════════════════════════════════════
@@ -202,7 +298,8 @@ function renderTodayChips(t) {
       (done ? 'border-color:' + c + '30;background:' + c + '08;' : '') + '">' +
       '<div class="h-dot" style="' + (done ? 'background:' + c + ';border-color:transparent;' : 'border-color:' + c + '50;') + '"></div>' +
       '<span style="' + (done ? 'color:' + c + ';font-weight:600;font-size:.73rem;' : '') + '">' + h +
-      (h === 'Pull up' ? ' <small style="opacity:.75;font-weight:500">' + pullupCount(date) + '/' + pullupTarget(date) + '</small>' : '') + '</span></div>';
+      (h === 'Pull up' ? ' <small style="opacity:.75;font-weight:500">' + pullupCount(date) + '/' + pullupTarget(date) + '</small>' : '') +
+      (h === 'Sport' ? ' <small style="opacity:.75;font-weight:500">' + (sportStateOf(date) === 'repos' ? '😴 ' : '') + sportWeekStats(date).seances + '/' + SPORT_TARGET + '</small>' : '') + '</span></div>';
   }).join('');
 
   el.innerHTML = html;
@@ -215,7 +312,9 @@ function renderTodayChips(t) {
   });
   el.querySelectorAll('.habit-chip').forEach(c => {
     c.addEventListener('click', () => {
-      if (c.dataset.h === 'Pull up') openPullupModal(date); else toggleHabit(date, c.dataset.h);
+      if (c.dataset.h === 'Pull up') openPullupModal(date);
+      else if (c.dataset.h === 'Sport') openSportModal(date);
+      else toggleHabit(date, c.dataset.h);
     });
   });
 }
@@ -249,6 +348,9 @@ if (typeof document !== 'undefined') {
     '.pu-b.sec{flex:0 0 28%;color:var(--text2)}' +
     '.pu-b.ok{border-color:rgba(34,197,94,.5);color:#22c55e;background:rgba(34,197,94,.08)}' +
     '.pu-foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:.5rem}' +
+    '.pu-btns.col{flex-direction:column}' +
+    '.pu-b.on{border-color:var(--accent);color:var(--accent);background:rgba(58,168,255,.1)}' +
+    '.pu-warn{font-size:.74rem;color:#f59e0b;margin-top:.4rem;text-align:center}' +
     '@media (prefers-reduced-motion:reduce){.habit-chip.tappable{transition:none}}';
   document.head.appendChild(st);
 }
