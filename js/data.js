@@ -2,11 +2,11 @@
 // DATA.JS — Toutes les données statiques
 // ══════════════════════════════════════════════
 
-const HABITS = ['Sport','Nutrition','Coran','Islam','Arabe','Pushup','No Scroll','Priere','Skill','Chess'];
+const HABITS = ['Sport','Pull up','Nutrition','Priere','Coran','Islam','Arabe','Chess','Skill','No Scroll'];
 const NOTION_NAMES = {'Sport':'Sport','Nutrition':'Nutrition','Quran':'Coran','Islam':'Islam','Arabe':'Arabe','Pushup':'Pushup','No phone':'No Scroll','Prayer':'Priere','Skill':'Skill','Chess':'Chess'};
 const NOTION_KEYS = Object.keys(NOTION_NAMES);
 const COLORS = ['#ef4444','#f97316','#eab308','#22c55e','#06b6d4','#3b82f6','#8b5cf6','#ec4899','#14b8a6','#f43f5e'];
-const CATEGORIES = {'Tout':null,'Sport':['Sport','Pushup'],'Religion':['Coran','Islam','Priere'],'Apprentissage':['Arabe','Skill','Chess'],'Discipline':['No Scroll','Nutrition']};
+const CATEGORIES = {'Tout':null,'Sport':['Sport','Pull up'],'Religion':['Coran','Islam','Priere'],'Apprentissage':['Arabe','Skill','Chess'],'Discipline':['No Scroll','Nutrition']};
 
 const RANKS = [
   {n:'E — Recrue',         e:'🪨', min:0,       max:2000,    c:'#9ca3af', d:'Le debut.',                        passif:null},
