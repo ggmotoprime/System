@@ -227,7 +227,7 @@ function computeSubPA() {
       pa.phy_force     += 2 + bonus;
       pa.phy_endurance += 1 + bonus;
     }
-    if (day['Pushup']) {
+    if (day['Pull up']) {
       pa.phy_force     += 2 + bonus;
     }
     if (day['Nutrition']) {
@@ -287,7 +287,7 @@ function computeSubPA() {
 
     // ── Combos quotidiens ──
     // Combo physique : Sport + Pushup le même jour
-    if (day['Sport'] && day['Pushup']) {
+    if (day['Sport'] && day['Pull up'])
       pa.phy_force     += 3;
       pa.phy_endurance += 2;
     }
@@ -588,7 +588,7 @@ function escAttr(str) {
 
 const HABIT_TO_ATTR = {
   'Sport':      'physique',
-  'Pushup':     'physique',
+  'Pull up':    'physique',
   'Nutrition':  'nutrition',
   'Priere':     'spiritualite',
   'Coran':      'spiritualite',
@@ -661,7 +661,7 @@ function generateWeeklyQuests(forceRegen = false) {
     if (!allData[date]) return;
     const day = allData[date];
     if (day['Sport'])      { recentPA['physique']      += 3; }
-    if (day['Pushup'])     { recentPA['physique']      += 2; }
+    if (day['Pull up'])    { recentPA['physique']      += 2; }
     if (day['Nutrition'])  { recentPA['nutrition']     += 3; }
     if (day['Priere'])     { recentPA['spiritualite']  += 3; }
     if (day['Coran'])      { recentPA['spiritualite']  += 3; }
@@ -955,7 +955,7 @@ function generateWeeklyReport(today) {
     const paThisWeek = days.reduce((acc, d) => {
       if (!d.data) return acc;
       let pa = 0;
-      if (a.id === 'physique')     { if (d.data['Sport']) pa += 3; if (d.data['Pushup']) pa += 2; if (d.data['Sport'] && d.data['Pushup']) pa += 3; }
+      if (a.id === 'physique')     { if (d.data['Sport']) pa += 3; if (d.data['Pull up']) pa += 2; if (d.data['Sport'] && d.data['Pull up']) pa += 3;
       if (a.id === 'nutrition')    { if (d.data['Nutrition']) pa += 3; }
       if (a.id === 'spiritualite') { if (d.data['Priere']) pa += 3; if (d.data['Coran']) pa += 3; if (d.data['Islam']) pa += 2; if (d.data['Coran'] && d.data['Priere'] && d.data['Islam']) pa += 13; }
       if (a.id === 'intelligence') { if (d.data['Arabe']) pa += 3; if (d.data['Skill']) pa += 2; if (d.data['Chess']) pa += 3; if (d.data['Arabe'] && d.data['Chess'] && d.data['Skill']) pa += 10; }
