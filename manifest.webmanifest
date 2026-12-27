@@ -1,0 +1,14 @@
+{
+  "name": "Solo Leveling",
+  "short_name": "Solo Leveling",
+  "description": "Suivi d'habitudes, boss et quêtes",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#04070d",
+  "theme_color": "#04070d",
+  "icons": [
+    { "src": "/api/icon", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}
