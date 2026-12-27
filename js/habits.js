@@ -51,12 +51,15 @@ function rebuildAllData() {
   const today = toDay();
   const start = today < GAME_START ? today : GAME_START;   // avant le départ : mode essai (aujourd'hui seulement)
   const sp = loadSport();
+  const co = loadCoran();
   const out = {};
   for (let d = new Date(start + 'T12:00:00'); habitIso(d) <= today; d.setDate(d.getDate() + 1)) {
     const s = habitIso(d);
     out[s] = {};
     HABITS.forEach(h => { out[s][h] = !!(store[s] && store[s][h]); });
     out[s]['Sport'] = sportCounts(s, sp);      // Sport : séance, ou repos (2 max par semaine)
+    out[s]['Coran'] = (co[s] || 0) >= 1;       // Coran : au moins 1 juzz lu
+    if (typeof journalDerived === 'function') journalDerived(s, out[s]);   // Skill et Chess : carnet
   }
   allData = out;
 }
@@ -85,6 +88,86 @@ function toggleHabit(date, h) {
   rebuildAllData();
   renderToday();
   try { checkAwakening(); } catch (e) {}
+}
+
+// ══════════════════════════════════════════════
+// CORAN — 1 juzz par jour, le juzz du jour s'enchaîne de 1 à 30
+// ══════════════════════════════════════════════
+const CORAN_STORE_KEY = 'ht_coran';   // { 'AAAA-MM-JJ': nombre de juzz lus ce jour-là }
+let coranModalDate = null;
+
+function loadCoran() {
+  try { return JSON.parse(localStorage.getItem(CORAN_STORE_KEY) || '{}'); } catch (e) { return {}; }
+}
+function coranCount(dateStr) { return loadCoran()[dateStr] || 0; }
+// Nombre de juzz lus avant ce jour (sert à savoir quel juzz vient ensuite)
+function coranBefore(dateStr) {
+  const st = loadCoran();
+  return Object.keys(st).reduce((a, d) => a + (d < dateStr ? (st[d] || 0) : 0), 0);
+}
+function coranTotal() {
+  const st = loadCoran();
+  return Object.keys(st).reduce((a, d) => a + (st[d] || 0), 0);
+}
+// Texte du juzz du jour : "14" ou "14–15" si plusieurs juzz lus
+function coranLabel(dateStr) {
+  const before = coranBefore(dateStr), n = Math.max(1, coranCount(dateStr));
+  const first = (before % 30) + 1, last = ((before + n - 1) % 30) + 1;
+  return n === 1 || first === last ? String(first) : first + '–' + last;
+}
+function setCoran(dateStr, n) {
+  n = Math.max(0, Math.min(30, Math.round(n)));
+  const st = loadCoran();
+  if (n > 0) st[dateStr] = n; else delete st[dateStr];
+  localStorage.setItem(CORAN_STORE_KEY, JSON.stringify(st));
+  rebuildAllData();
+  renderToday();
+  updateCoranModal();
+  try { checkAwakening(); } catch (e) {}
+}
+
+function openCoranModal(dateStr) {
+  coranModalDate = dateStr;
+  let ov = document.getElementById('co-overlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'co-overlay';
+    ov.className = 'pu-overlay';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', e => { if (e.target === ov) closeCoranModal(); });
+  }
+  ov.style.display = 'flex';
+  updateCoranModal();
+}
+function closeCoranModal() {
+  const ov = document.getElementById('co-overlay');
+  if (ov) ov.style.display = 'none';
+  coranModalDate = null;
+}
+function updateCoranModal() {
+  const ov = document.getElementById('co-overlay');
+  if (!ov || !coranModalDate) return;
+  const date = coranModalDate, n = coranCount(date), total = coranTotal();
+  const dayLbl = date === toDay() ? 'aujourd\'hui' : new Date(date + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const khatmas = Math.floor(total / 30), reste = total % 30;
+  ov.innerHTML =
+    '<div class="pu-panel">' +
+      '<div class="pu-head"><span>Coran · ' + dayLbl + '</span><button type="button" class="pu-x" data-co="close" aria-label="Fermer">×</button></div>' +
+      '<div class="pu-sub">' + (n > 0 ? 'Juzz lu' + (n > 1 ? 's' : '') + ' ce jour : ' + coranLabel(date) : 'Juzz du jour : ' + ((coranBefore(date) % 30) + 1)) + '</div>' +
+      '<div class="pu-count' + (n >= 1 ? ' ok' : '') + '">' + n + '<small> juzz</small></div>' +
+      '<div class="pu-btns">' +
+        '<button type="button" class="pu-b" data-co-add="1">+1 juzz</button>' +
+        '<button type="button" class="pu-b sec" data-co-add="-1">−1</button>' +
+      '</div>' +
+      '<div class="pu-btns"><button type="button" class="pu-b sec" data-co-add="reset">Rien lu (effacer)</button></div>' +
+      '<div class="pu-foot">Total : ' + total + ' juzz · ' + khatmas + ' lecture' + (khatmas > 1 ? 's' : '') + ' complète' + (khatmas > 1 ? 's' : '') + ' · prochain cycle ' + reste + '/30</div>' +
+    '</div>';
+  ov.querySelectorAll('[data-co-add]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.coAdd;
+    if (v === 'reset') { setCoran(date, 0); closeCoranModal(); }
+    else setCoran(date, coranCount(date) + parseInt(v, 10));
+  }));
+  ov.querySelectorAll('[data-co="close"]').forEach(b => b.addEventListener('click', closeCoranModal));
 }
 
 // ══════════════════════════════════════════════
@@ -299,6 +382,8 @@ function renderTodayChips(t) {
       '<div class="h-dot" style="' + (done ? 'background:' + c + ';border-color:transparent;' : 'border-color:' + c + '50;') + '"></div>' +
       '<span style="' + (done ? 'color:' + c + ';font-weight:600;font-size:.73rem;' : '') + '">' + h +
       (h === 'Pull up' ? ' <small style="opacity:.75;font-weight:500">' + pullupCount(date) + '/' + pullupTarget(date) + '</small>' : '') +
+      (typeof habitChipExtra === 'function' ? habitChipExtra(h, date) : '') +
+      (h === 'Coran' ? ' <small style="opacity:.75;font-weight:500">juzz ' + coranLabel(date) + '</small>' : '') +
       (h === 'Sport' ? ' <small style="opacity:.75;font-weight:500">' + (sportStateOf(date) === 'repos' ? '😴 ' : '') + sportWeekStats(date).seances + '/' + SPORT_TARGET + '</small>' : '') + '</span></div>';
   }).join('');
 
@@ -314,6 +399,8 @@ function renderTodayChips(t) {
     c.addEventListener('click', () => {
       if (c.dataset.h === 'Pull up') openPullupModal(date);
       else if (c.dataset.h === 'Sport') openSportModal(date);
+      else if (c.dataset.h === 'Coran') { if (coranCount(date) === 0) setCoran(date, 1); else openCoranModal(date); }
+      else if (typeof habitSpecialClick === 'function' && habitSpecialClick(c.dataset.h, date)) { /* Skill, Chess : fenêtre du carnet */ }
       else toggleHabit(date, c.dataset.h);
     });
   });
