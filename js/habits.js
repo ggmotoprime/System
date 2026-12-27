@@ -33,7 +33,8 @@ function saveHabits(obj) {
   try {
     if (toDay() < GAME_START || localStorage.getItem('ht_reset_2027')) return;
     const KEEP = ['ht_theme', 'ht_archive_2026', 'ht_reset_2027',
-      'ht_bosses_v2', 'ht_skills_v2', 'ht_quests_v2', 'ht_csk_backup', 'ht_cq_backup'];
+      'ht_bosses_v2', 'ht_skills_v2', 'ht_quests_v2', 'ht_csk_backup', 'ht_cq_backup',
+      'ht_sync_pass', 'ht_sync_ts'];
     const dump = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
@@ -42,6 +43,7 @@ function saveHabits(obj) {
     localStorage.setItem('ht_archive_2026', JSON.stringify(dump));
     Object.keys(dump).forEach(k => { if (!KEEP.includes(k)) localStorage.removeItem(k); });
     localStorage.setItem('ht_reset_2027', '1');
+    if (localStorage.getItem('ht_sync_pass')) localStorage.setItem('ht_sync_dirty', '1');   // la remise à zéro sera envoyée à la synchro
   } catch (e) {}
 })();
 
