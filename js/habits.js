@@ -369,6 +369,10 @@ function renderTodayChips(t) {
   } else {
     const days = [[t, 'Aujourd\'hui'], [habitShift(t, -1), 'Hier'], [habitShift(t, -2), 'Avant-hier']]
       .filter(x => x[0] >= GAME_START);
+    // un jour plus ancien choisi depuis « Ma semaine » : on l'ajoute au sélecteur
+    if (habitEditDate && habitEditDate >= GAME_START && habitEditDate < t && !days.some(x => x[0] === habitEditDate)) {
+      days.push([habitEditDate, new Date(habitEditDate + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })]);
+    }
     if (days.length > 1) {
       html += '<div class="hday-strip">' + days.map(x =>
         '<button type="button" class="hday-btn' + (x[0] === date ? ' on' : '') + '" data-date="' + x[0] + '">' + x[1] + '</button>'
