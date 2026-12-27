@@ -9,7 +9,7 @@ const NAV_GROUPS = [
   { id: 'missions', icon: '👹', label: 'Missions',     items: [{ tab: 'bosscal' }, { tab: 'questlist' }, { tab: 'history' }] },
   { id: 'perso',    icon: '⚔️', label: 'Perso',        items: [{ tab: 'attr' }, { tab: 'skills' }, { tab: 'titles' }, { tab: 'badges' }] },
   { id: 'progress', icon: '📊', label: 'Progrès',      items: [{ tab: 'stats' }, { tab: 'chronicles' }, { tab: 'report' }, { tab: 'contract' }] },
-  { id: 'more',     icon: '☰',  label: 'Plus',         items: [{ tab: 'shop' }, { tab: 'guide' }, { action: 'carnet', label: '📓 Carnet' }, { action: 'backup', label: '💾 Sauvegarde' }] },
+  { id: 'more',     icon: '☰',  label: 'Plus',         items: [{ tab: 'shop' }, { tab: 'guide' }, { action: 'carnet', label: '📓 Carnet' }, { action: 'edit', label: '✏️ Édition' }, { action: 'sync', label: '☁️ Synchro' }, { action: 'backup', label: '💾 Sauvegarde' }] },
 ];
 let navGroupId = 'today';
 const navLastTab = {};
@@ -69,7 +69,7 @@ function navRefresh() {
   sub.style.display = 'flex';
   sub.innerHTML = g.items.map((it, i) => {
     const label = it.tab ? navTabLabel(it.tab) : it.label;
-    const on = it.tab && it.tab === navCurrentTab;
+    const on = (it.tab && it.tab === navCurrentTab) || (it.action === 'edit' && typeof editMode !== 'undefined' && editMode);
     return '<button type="button" class="sub-btn' + (on ? ' on' : '') + '" data-i="' + i + '">' + label + '</button>';
   }).join('');
   sub.querySelectorAll('.sub-btn').forEach(b => b.addEventListener('click', () => {
@@ -77,6 +77,8 @@ function navRefresh() {
     if (it.tab) { switchTab(it.tab); return; }
     if (it.action === 'carnet') openCarnet('skills');
     if (it.action === 'backup') openBackupSheet();
+    if (it.action === 'edit') navToggleEdit();
+    if (it.action === 'sync') { if (typeof openSyncSheet === 'function') openSyncSheet(); }
   }));
 }
 
@@ -86,6 +88,46 @@ function navSync(tab) {
   if (g) { navGroupId = g.id; navLastTab[g.id] = tab; }
   navRefresh();
 }
+
+// ── Mode édition : activé depuis « Plus », avec une pastille flottante pour en sortir ──
+function navToggleEdit() {
+  if (!editMode && !localStorage.getItem('ht_edit_info')) {
+    const ov = jSheet('ed-overlay',
+      '<div class="pu-panel jf">' +
+        '<div class="pu-head"><span>✏️ Mode édition</span><button type="button" class="pu-x" id="ed-x" aria-label="Fermer">×</button></div>' +
+        '<div class="jf-note" style="margin-bottom:.8rem">Le mode édition affiche des boutons pour <b>personnaliser ton jeu</b> :<br>' +
+        '• ➕ ajouter tes propres quêtes, skills, boss, bonus et malus<br>' +
+        '• ✏️ modifier ou 🗑 supprimer un élément<br>' +
+        '• 🔄 régénérer les quêtes de la semaine<br>' +
+        '• ✍️ forcer le contrat du lundi<br><br>' +
+        'Tu n\'en as pas besoin au quotidien. Une pastille <b>« Quitter l\'édition »</b> reste visible en bas de l\'écran tant qu\'il est actif.</div>' +
+        '<div class="pu-btns"><button type="button" class="pu-b ok" id="ed-go">Activer le mode édition</button></div>' +
+      '</div>');
+    ov.querySelector('#ed-x').addEventListener('click', () => jClose('ed-overlay'));
+    ov.querySelector('#ed-go').addEventListener('click', () => { localStorage.setItem('ht_edit_info', '1'); jClose('ed-overlay'); toggleEditMode(); });
+    return;
+  }
+  toggleEditMode();
+}
+function navEditPill() {
+  let pill = document.getElementById('edit-pill');
+  if (!pill) {
+    pill = document.createElement('button');
+    pill.id = 'edit-pill';
+    pill.type = 'button';
+    pill.className = 'edit-pill';
+    pill.textContent = '✏️ Quitter l\'édition';
+    pill.addEventListener('click', () => toggleEditMode());
+    document.body.appendChild(pill);
+  }
+  pill.style.display = (typeof editMode !== 'undefined' && editMode) ? 'block' : 'none';
+}
+const _navOrigToggleEdit = toggleEditMode;
+toggleEditMode = function () {
+  _navOrigToggleEdit();
+  navEditPill();
+  navRefresh();
+};
 
 // On enveloppe switchTab (ui.js) : tout appel existant met aussi à jour la navigation
 const _navOrigSwitchTab = switchTab;
@@ -98,6 +140,8 @@ if (typeof document !== 'undefined') {
   const st = document.createElement('style');
   st.textContent =
     '.tab-bar{display:none !important}' +
+    '.edit-bar{display:none !important}' +
+    '.edit-pill{display:none;position:fixed;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:880;min-height:44px;padding:.55rem 1rem;font:inherit;font-size:.78rem;font-weight:600;color:#fff;background:#f97316;border:0;border-radius:999px;box-shadow:0 4px 18px rgba(249,115,22,.45);cursor:pointer}' +
     '.has-bnav{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}' +
     '.bnav{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;background:var(--surface);border-top:1px solid var(--border2);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}' +
     '.bnav-btn{position:relative;flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
@@ -113,6 +157,7 @@ if (typeof document !== 'undefined') {
     '.sub-btn.on{color:var(--accent);border-color:var(--accent);background:rgba(58,168,255,.1)}' +
     '@media (min-width:1100px){' +
       '.has-bnav{padding-bottom:0;padding-left:96px}' +
+      '.edit-pill{bottom:18px}' +
       '.bnav{top:0;right:auto;bottom:0;width:96px;flex-direction:column;justify-content:flex-start;gap:6px;padding:18px 0;border-top:0;border-right:1px solid var(--border2)}' +
       '.bnav-btn{flex:0 0 auto;min-height:70px}' +
     '}';
