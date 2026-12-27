@@ -80,8 +80,8 @@ renderTodayChips = function (t) {
   _rhOrigChips(t);
   try {
     const el = document.getElementById('today-chips');
-    if (!el || t < GAME_START) return;
-    const date = habitEditDate || t;
+    if (!el) return;
+    const date = (t < GAME_START) ? t : (habitEditDate || t);
     const paused = isPaused(date);
     el.classList.toggle('rh-paused', paused);
     const bar = document.createElement('div');
@@ -110,7 +110,9 @@ renderThreshold = function (t) {
 let rhWeekOff = 0;
 function rhRenderWeek() {
   const tab = document.getElementById('tab-today');
-  if (!tab || toDay() < GAME_START) { const old = document.getElementById('rh-week'); if (old) old.style.display = 'none'; return; }
+  if (!tab) return;
+  const trial = toDay() < GAME_START;
+  const startRef = trial ? toDay() : GAME_START;      // avant le départ : seul aujourd'hui compte (mode essai)
   let card = document.getElementById('rh-week');
   if (!card) {
     card = document.createElement('div');
@@ -131,7 +133,7 @@ function rhRenderWeek() {
   const sp = (typeof loadSport === 'function') ? loadSport() : {};
 
   let head = '<div class="rh-row rh-hd"><div class="rh-name"></div>' + dates.map((d, i) => {
-    const can = d >= GAME_START && d <= today;
+    const can = d >= startRef && d <= today;
     return '<button type="button" class="rh-cell rh-day' + (d === today ? ' today' : '') + '" data-date="' + d + '"' + (can ? '' : ' disabled') + ' aria-label="' + d + '">' + ini[i] + '<small>' + parseInt(d.slice(8), 10) + '</small></button>';
   }).join('') + '<div class="rh-tot"></div></div>';
 
@@ -140,7 +142,7 @@ function rhRenderWeek() {
   const rows = HABITS.map((h, hi) => {
     let done = 0, poss = 0;
     const cells = dates.map(d => {
-      if (d < GAME_START || d > today) return '<div class="rh-cell rh-na">·</div>';
+      if (d < startRef || d > today) return '<div class="rh-cell rh-na">·</div>';
       if (paused[d]) return '<div class="rh-cell rh-pause" title="Pause">⏸</div>';
       poss++;
       const ok = !!(allData[d] && allData[d][h]);
@@ -161,7 +163,7 @@ function rhRenderWeek() {
       (best.h !== worst.h ? ' · <b>' + best.h + '</b> ' + best.done + '/' + best.poss + ' · à travailler : <b>' + worst.h + '</b> ' + worst.done + '/' + worst.poss : '') + '</div>';
   }
   const fmt = d => new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-  const canPrev = habitShift(mon, -7) >= habitWeekStart(GAME_START);
+  const canPrev = !trial && habitShift(mon, -7) >= habitWeekStart(GAME_START);
   card.innerHTML =
     '<div class="rh-top"><div class="card-title" style="margin:0">Ma semaine</div><div class="rh-nav">' +
       '<button type="button" class="rh-arrow" id="rh-prev"' + (canPrev ? '' : ' disabled') + ' aria-label="Semaine précédente">‹</button>' +
@@ -193,10 +195,11 @@ function rhRenderBossStep() {
   if (!tab) return;
   let card = document.getElementById('rh-bossstep');
   const today = toDay();
-  const boss = today >= GAME_START ? getBossByWeek(getWN(today)) : null;
+  const trial = today < GAME_START;
+  const boss = trial ? (getBosses().find(b => b.week === 1) || null) : getBossByWeek(getWN(today));
   if (!boss || !(boss.s || []).length) { if (card) card.style.display = 'none'; return; }
   const key = 'w' + boss.week + '_' + getWY(today);
-  const bd = S.boss()[key] || { checks: [], declared: null };
+  const bd = trial ? { checks: [], declared: null } : (S.boss()[key] || { checks: [], declared: null });
   if (!card) {
     card = document.createElement('div');
     card.id = 'rh-bossstep';
@@ -207,7 +210,7 @@ function rhRenderBossStep() {
   card.style.display = '';
   card.style.order = 3;
   const steps = boss.s;
-  const idx = rhBossStepIndex(boss, bd, today);
+  const idx = trial ? 0 : rhBossStepIndex(boss, bd, today);
   const done = (bd.checks || []).includes(idx);
   const nDone = (bd.checks || []).length;
   let inner;
@@ -215,9 +218,9 @@ function rhRenderBossStep() {
   else if (bd.declared === 'failed') inner = '<div class="rh-bs-line">💀 <b>' + fxEsc(boss.n) + '</b> · boss échoué</div>';
   else inner =
     '<div class="rh-bs-top"><span>' + fxEsc(boss.i) + ' <b>' + fxEsc(boss.n) + '</b></span><span class="rh-bs-prog">' + nDone + '/' + steps.length + '</span></div>' +
-    '<button type="button" class="rh-bs-step' + (done ? ' done' : '') + '" aria-pressed="' + done + '">' +
+    '<button type="button" class="rh-bs-step' + (done ? ' done' : '') + '" aria-pressed="' + done + '"' + (trial ? ' disabled' : '') + '>' +
       '<span class="rh-bs-box">' + (done ? '✓' : '') + '</span><span class="rh-bs-txt">' + fxEsc(steps[idx]) + '</span></button>';
-  card.innerHTML = '<div class="rh-bs-lbl">Étape du jour</div>' + inner;
+  card.innerHTML = '<div class="rh-bs-lbl">' + (trial ? 'Étape du jour · aperçu : ce boss démarre le 28 décembre' : 'Étape du jour') + '</div>' + inner;
   const btn = card.querySelector('.rh-bs-step');
   if (btn) btn.addEventListener('click', () => toggleBossCheck(idx, key));
   const top = card.querySelector('.rh-bs-top');
@@ -254,6 +257,7 @@ renderBoss = function (today) {
     '.rh-bs-step{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:.65rem .8rem;text-align:left;font:inherit;font-size:.84rem;color:var(--text);background:var(--surface2);border:1px solid rgba(139,92,246,.35);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
     '.rh-bs-step.done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.08)}' +
     '.rh-bs-step.done .rh-bs-txt{text-decoration:line-through;color:var(--text2)}' +
+    '.rh-bs-step:disabled{cursor:default;opacity:.75}' +
     '.rh-bs-box{flex:0 0 24px;height:24px;border-radius:7px;border:2px solid rgba(139,92,246,.6);display:flex;align-items:center;justify-content:center;font-weight:700;color:#22c55e}' +
     '.rh-bs-step.done .rh-bs-box{border-color:#22c55e}' +
     /* ma semaine */
