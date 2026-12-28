@@ -127,7 +127,7 @@ const FX_DIFF_LBL = { Extreme: 'Extrême', Legendaire: 'Légendaire' };
 function fxEsc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 function fxBossOf(week) { return getBosses().find(b => b.week === week) || null; }
 function fxWeekRange(week) {
-  const a = new Date(GAME_START + 'T12:00:00'); a.setDate(a.getDate() + 7 * (week - 1));
+  const a = new Date(habitWeekStart(GAME_START) + 'T12:00:00'); a.setDate(a.getDate() + 7 * (week - 1));
   const b = new Date(a); b.setDate(b.getDate() + 6);
   const f = d => d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
   return f(a) + ' → ' + f(b);
@@ -136,7 +136,7 @@ function fxBossStatus(week) {
   const bd = S.boss()['w' + week + '_' + getWY(toDay())];
   if (bd && bd.declared === 'won') return '✅ Vaincu';
   if (bd && bd.declared === 'failed') return '❌ Échoué';
-  if (week === getWN(toDay()) && toDay() >= GAME_START) return '⚔️ En cours';
+  if (week === getWN(toDay()) && toDay() >= habitWeekStart(GAME_START)) return '⚔️ En cours';
   return '';
 }
 function fxBossBody(boss, full) {
@@ -182,7 +182,7 @@ function fxOpenBossSheet(boss) {
       '<div class="pu-head"><span>' + fxEsc(boss.i) + ' ' + fxEsc(boss.n) + '</span><button type="button" class="pu-x" id="bi-x" aria-label="Fermer">×</button></div>' +
       '<div class="pu-sub">Semaine ' + boss.week + ' · ' + fxWeekRange(boss.week) + (st ? ' · ' + st : '') + '</div>' +
       fxBossBody(boss, true) +
-      (boss.week === getWN(toDay()) && toDay() >= GAME_START ? '<div class="pu-btns"><button type="button" class="pu-b ok" id="bi-go">⚔️ Voir sur Aujourd\'hui</button></div>' : '') +
+      (boss.week === getWN(toDay()) && toDay() >= habitWeekStart(GAME_START) ? '<div class="pu-btns"><button type="button" class="pu-b ok" id="bi-go">⚔️ Voir sur Aujourd\'hui</button></div>' : '') +
     '</div>');
   ov.querySelector('#bi-x').addEventListener('click', () => jClose('bi-overlay'));
   const go = ov.querySelector('#bi-go');
