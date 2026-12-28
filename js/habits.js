@@ -5,7 +5,8 @@
 // toDay, connect, refresh, renderTodayChips.
 // ══════════════════════════════════════════════
 
-const GAME_START = '2026-12-28';          // Lundi : début officiel du jeu (S1)
+const GAME_START = '2027-01-01';          // Vendredi 1er janvier 2027 : début officiel du jeu
+// Le boss de la semaine 1 est actif dès le lundi 28 décembre (début de cette semaine) : voir habitBossStart()
 const HABIT_STORE_KEY = 'ht_habits';      // { 'AAAA-MM-JJ': { Sport:true, ... } }
 let habitEditDate = null;                 // null = aujourd'hui, sinon jour passé modifié
 
@@ -14,6 +15,11 @@ function habitIso(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 function toDay() { return habitIso(new Date()); }
+function habitDateLabel(dateStr) {
+  const d = new Date(dateStr + 'T12:00:00');
+  const day = d.getDate() === 1 ? '1er' : String(d.getDate());
+  return day + ' ' + d.toLocaleDateString('fr-FR', { month: 'long' });
+}
 function habitShift(dateStr, n) {
   const d = new Date(dateStr + 'T12:00:00');
   d.setDate(d.getDate() + n);
@@ -31,18 +37,24 @@ function saveHabits(obj) {
 // ── Remise à zéro unique au démarrage du jeu (archive de l'ancienne partie) ──
 (function resetForNewGame() {
   try {
-    if (toDay() < GAME_START || localStorage.getItem('ht_reset_2027')) return;
-    const KEEP = ['ht_theme', 'ht_archive_2026', 'ht_reset_2027',
+    if (toDay() < GAME_START || localStorage.getItem('ht_reset_2027b')) return;
+    const KEEP = ['ht_theme', 'ht_archive_2026', 'ht_archive_depart', 'ht_reset_2027', 'ht_reset_2027b',
       'ht_bosses_v2', 'ht_skills_v2', 'ht_quests_v2', 'ht_csk_backup', 'ht_cq_backup',
       'ht_sync_pass', 'ht_sync_ts'];
     const dump = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k) dump[k] = localStorage.getItem(k);
+      if (k && k.indexOf('ht_archive') !== 0) dump[k] = localStorage.getItem(k);
     }
-    localStorage.setItem('ht_archive_2026', JSON.stringify(dump));
+    // l'ancienne archive (partie de 2026) n'est jamais écrasée
+    localStorage.setItem(localStorage.getItem('ht_archive_2026') ? 'ht_archive_depart' : 'ht_archive_2026', JSON.stringify(dump));
+    // le boss de la semaine 1 peut être commencé avant le départ : on garde sa progression
+    let keepBoss = null;
+    try { const b = JSON.parse(dump.ht_boss || '{}'); if (b.w1_2027) keepBoss = { w1_2027: b.w1_2027 }; } catch (e) {}
     Object.keys(dump).forEach(k => { if (!KEEP.includes(k)) localStorage.removeItem(k); });
+    if (keepBoss) localStorage.setItem('ht_boss', JSON.stringify(keepBoss));
     localStorage.setItem('ht_reset_2027', '1');
+    localStorage.setItem('ht_reset_2027b', '1');
     if (localStorage.getItem('ht_sync_pass')) localStorage.setItem('ht_sync_dirty', '1');   // la remise à zéro sera envoyée à la synchro
   } catch (e) {}
 })();
@@ -277,7 +289,7 @@ const PULLUP_STORE_KEY = 'ht_pullups';   // { 'AAAA-MM-JJ': nombre }
 let pullupModalDate = null;
 
 function pullupWeek(dateStr) {
-  const start = new Date(GAME_START + 'T12:00:00'), d = new Date(dateStr + 'T12:00:00');
+  const start = new Date(habitWeekStart(GAME_START) + 'T12:00:00'), d = new Date(dateStr + 'T12:00:00');   // lundi 28 décembre = début de la semaine 1
   const days = Math.round((d - start) / 86400000);
   return Math.max(1, Math.floor(days / 7) + 1);
 }
@@ -354,6 +366,98 @@ function updatePullupModal() {
   ov.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => setPullups(date, pullupCount(date) + parseInt(b.dataset.add, 10))));
   ov.querySelectorAll('[data-pu="done"]').forEach(b => b.addEventListener('click', () => { setPullups(date, Math.max(pullupCount(date), t)); closePullupModal(); }));
   ov.querySelectorAll('[data-pu="close"]').forEach(b => b.addEventListener('click', closePullupModal));
+}
+
+// ── Affichage des habitudes du jour (cliquables) ──
+function renderTodayChips(t) {
+  const el = document.getElementById('today-chips');
+  const trial = t < GAME_START;
+  const date = (!trial && habitEditDate) ? habitEditDate : t;
+  const d = allData[date] || {};
+  let html = '';
+
+  if (trial) {
+    html += '<div class="hday-note">Mode essai : le jeu démarre le ' + habitDateLabel(GAME_START) + '. Ce que tu coches avant n\'est pas conservé.</div>';
+  } else {
+    const days = [[t, 'Aujourd\'hui'], [habitShift(t, -1), 'Hier'], [habitShift(t, -2), 'Avant-hier']]
+      .filter(x => x[0] >= GAME_START);
+    // un jour plus ancien choisi depuis « Ma semaine » : on l'ajoute au sélecteur
+    if (habitEditDate && habitEditDate >= GAME_START && habitEditDate < t && !days.some(x => x[0] === habitEditDate)) {
+      days.push([habitEditDate, new Date(habitEditDate + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric' })]);
+    }
+    if (days.length > 1) {
+      html += '<div class="hday-strip">' + days.map(x =>
+        '<button type="button" class="hday-btn' + (x[0] === date ? ' on' : '') + '" data-date="' + x[0] + '">' + x[1] + '</button>'
+      ).join('') + '</div>';
+    }
+  }
+
+  html += HABITS.map((h, i) => {
+    const done = d[h] === true;
+    const c = COLORS[i];
+    return '<div class="habit-chip tappable' + (done ? ' done' : '') + '" role="button" aria-pressed="' + done + '" data-h="' + h + '" style="' +
+      (done ? 'border-color:' + c + '30;background:' + c + '08;' : '') + '">' +
+      '<div class="h-dot" style="' + (done ? 'background:' + c + ';border-color:transparent;' : 'border-color:' + c + '50;') + '"></div>' +
+      '<span style="' + (done ? 'color:' + c + ';font-weight:600;font-size:.73rem;' : '') + '">' + h +
+      (h === 'Pull up' ? ' <small style="opacity:.75;font-weight:500">' + pullupCount(date) + '/' + pullupTarget(date) + '</small>' : '') +
+      (typeof habitChipExtra === 'function' ? habitChipExtra(h, date) : '') +
+      (h === 'Coran' ? ' <small style="opacity:.75;font-weight:500">juzz ' + coranLabel(date) + '</small>' : '') +
+      (h === 'Sport' ? ' <small style="opacity:.75;font-weight:500">' + (sportStateOf(date) === 'repos' ? '😴 ' : '') + sportWeekStats(date).seances + '/' + SPORT_TARGET + '</small>' : '') + '</span></div>';
+  }).join('');
+
+  el.innerHTML = html;
+
+  el.querySelectorAll('.hday-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      habitEditDate = (b.dataset.date === t) ? null : b.dataset.date;
+      renderTodayChips(t);
+    });
+  });
+  el.querySelectorAll('.habit-chip').forEach(c => {
+    c.addEventListener('click', () => {
+      if (c.dataset.h === 'Pull up') openPullupModal(date);
+      else if (c.dataset.h === 'Sport') openSportModal(date);
+      else if (c.dataset.h === 'Coran') { if (coranCount(date) === 0) setCoran(date, 1); else openCoranModal(date); }
+      else if (typeof habitSpecialClick === 'function' && habitSpecialClick(c.dataset.h, date)) { /* Skill, Chess : fenêtre du carnet */ }
+      else toggleHabit(date, c.dataset.h);
+    });
+  });
+}
+
+// ── Petit style pour les zones tactiles ──
+if (typeof document !== 'undefined') {
+  const st = document.createElement('style');
+  st.textContent =
+    '.habit-chip.tappable{cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;transition:transform .08s}' +
+    '.habit-chip.tappable:active{transform:scale(.97)}' +
+    '.hday-strip{display:flex;gap:6px;grid-column:1/-1;flex-basis:100%;width:100%;margin-bottom:2px}' +
+    '.hday-btn{flex:1;font:inherit;font-size:.72rem;padding:.5rem;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text2);cursor:pointer;min-height:40px}' +
+    '.hday-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(58,168,255,.08)}' +
+    '.hday-note{grid-column:1/-1;flex-basis:100%;width:100%;font-size:.72rem;color:var(--muted);padding:.2rem 0 .4rem}' +
+    '#logout-btn{display:none}' +
+    '.pu-overlay{position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;padding:0}' +
+    '@media (min-width:600px){.pu-overlay{align-items:center}}' +
+    '.pu-panel{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border2);border-radius:16px 16px 0 0;padding:1.1rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom,0px));color:var(--text)}' +
+    '@media (min-width:600px){.pu-panel{border-radius:14px}}' +
+    '.pu-head{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:.95rem;text-transform:capitalize}' +
+    '.pu-x{background:none;border:none;color:var(--text2);font-size:1.6rem;line-height:1;cursor:pointer;min-width:44px;min-height:44px}' +
+    '.pu-sub{font-size:.74rem;color:var(--text2);margin:.1rem 0 .6rem}' +
+    '.pu-count{font-size:3rem;font-weight:700;text-align:center;line-height:1.1;font-family:\'DM Mono\',monospace}' +
+    '.pu-count small{font-size:1.1rem;font-weight:500;color:var(--text2)}' +
+    '.pu-count.ok{color:var(--green,#22c55e)}' +
+    '.pu-bar{height:8px;border-radius:6px;background:var(--surface3,#222);overflow:hidden;margin:.6rem 0 .9rem}' +
+    '.pu-fill{height:100%;background:var(--accent);transition:width .2s}' +
+    '.pu-btns{display:flex;gap:8px;margin-bottom:8px}' +
+    '.pu-b{flex:1;min-height:52px;font:inherit;font-size:1.05rem;font-weight:600;border-radius:12px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}' +
+    '.pu-b:active{transform:scale(.97)}' +
+    '.pu-b.sec{flex:0 0 28%;color:var(--text2)}' +
+    '.pu-b.ok{border-color:rgba(34,197,94,.5);color:#22c55e;background:rgba(34,197,94,.08)}' +
+    '.pu-foot{text-align:center;font-size:.72rem;color:var(--muted);margin-top:.5rem}' +
+    '.pu-btns.col{flex-direction:column}' +
+    '.pu-b.on{border-color:var(--accent);color:var(--accent);background:rgba(58,168,255,.1)}' +
+    '.pu-warn{font-size:.74rem;color:#f59e0b;margin-top:.4rem;text-align:center}' +
+    '@media (prefers-reduced-motion:reduce){.habit-chip.tappable{transition:none}}';
+  document.head.appendChild(st);
 }
 
 // ── Affichage des habitudes du jour (cliquables) ──
