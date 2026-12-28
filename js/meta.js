@@ -85,14 +85,19 @@ const META_ACTS = [
   { n: 4, name: 'L\'Ascension' },
 ];
 function metaActRange(i) {
-  const start = habitShift(GAME_START, 91 * i);
+  const start = habitShift(habitWeekStart(GAME_START), 91 * i);      // les actes suivent les semaines de boss (S1 = lundi 28 déc.)
   return { start: start, end: habitShift(start, 90), w1: i * 13 + 1, w2: i * 13 + 13 };
 }
 function metaActIndex(today) {
-  const d = metaDaysBetween(GAME_START, today);
+  const d = metaDaysBetween(habitWeekStart(GAME_START), today);
   return Math.max(0, Math.min(3, Math.floor(d / 91)));
 }
-function metaBossKey(week) { return 'w' + week + '_' + getWY(habitShift(GAME_START, 7 * (week - 1))); }
+function metaBossKey(week) { return 'w' + week + '_' + getWY(habitShift(habitWeekStart(GAME_START), 7 * (week - 1))); }
+// Le boss de la semaine 1 est actif dès le lundi 28 décembre
+function getBossByWeek(wn) {
+  if (toDay() < habitWeekStart(GAME_START) && wn === getWN(toDay())) return null;
+  return getBosses().find(b => b.week === wn) || null;
+}
 
 function metaActStats(i) {
   const r = metaActRange(i), today = toDay();
@@ -124,8 +129,8 @@ function metaActStats(i) {
 
 function getCurrentSeason(today) {
   const i = metaActIndex(today), r = metaActRange(i);
-  const gameDay = Math.max(0, metaDaysBetween(GAME_START, today));
-  const daysDone = Math.max(0, Math.min(91, gameDay - 91 * i + (today >= GAME_START ? 1 : 0)));
+  const gameDay = Math.max(0, metaDaysBetween(habitWeekStart(GAME_START), today));
+  const daysDone = Math.max(0, Math.min(91, gameDay - 91 * i + (today >= habitWeekStart(GAME_START) ? 1 : 0)));
   const daysLeft = Math.max(0, 91 - daysDone);
   const st = metaActStats(i);
   return {
