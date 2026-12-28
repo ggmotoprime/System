@@ -276,7 +276,7 @@ function importBackupFile(file) {
     localStorage.clear();
     if (keep) localStorage.setItem('ht_pre_import', keep);
     Object.keys(obj.data).forEach(k => { if (k !== 'ht_pre_import') localStorage.setItem(k, obj.data[k]); });
-    ['ht_reset_2027', 'ht_bosses_v2', 'ht_skills_v2', 'ht_quests_v2'].forEach(k => localStorage.setItem(k, '1'));   // pas de nouvelle remise à zéro
+    ['ht_reset_2027', 'ht_reset_2027b', 'ht_bosses_v2', 'ht_skills_v2', 'ht_quests_v2'].forEach(k => localStorage.setItem(k, '1'));
     location.reload();
   };
   r.readAsText(file);
