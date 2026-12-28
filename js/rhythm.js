@@ -195,7 +195,7 @@ function rhRenderBossStep() {
   if (!tab) return;
   let card = document.getElementById('rh-bossstep');
   const today = toDay();
-  const trial = today < GAME_START;
+  const trial = today < habitWeekStart(GAME_START);     // aperçu seulement avant le lundi de la semaine 1
   const boss = trial ? (getBosses().find(b => b.week === 1) || null) : getBossByWeek(getWN(today));
   if (!boss || !(boss.s || []).length) { if (card) card.style.display = 'none'; return; }
   const key = 'w' + boss.week + '_' + getWY(today);
@@ -220,7 +220,7 @@ function rhRenderBossStep() {
     '<div class="rh-bs-top"><span>' + fxEsc(boss.i) + ' <b>' + fxEsc(boss.n) + '</b></span><span class="rh-bs-prog">' + nDone + '/' + steps.length + '</span></div>' +
     '<button type="button" class="rh-bs-step' + (done ? ' done' : '') + '" aria-pressed="' + done + '"' + (trial ? ' disabled' : '') + '>' +
       '<span class="rh-bs-box">' + (done ? '✓' : '') + '</span><span class="rh-bs-txt">' + fxEsc(steps[idx]) + '</span></button>';
-  card.innerHTML = '<div class="rh-bs-lbl">' + (trial ? 'Étape du jour · aperçu : ce boss démarre le 28 décembre' : 'Étape du jour') + '</div>' + inner;
+  card.innerHTML = '<div class="rh-bs-lbl">' + (trial ? 'Étape du jour · aperçu : ce boss démarre le ' + habitDateLabel(habitWeekStart(GAME_START)) : 'Étape du jour') + '</div>' + inner;
   const btn = card.querySelector('.rh-bs-step');
   if (btn) btn.addEventListener('click', () => toggleBossCheck(idx, key));
   const top = card.querySelector('.rh-bs-top');
