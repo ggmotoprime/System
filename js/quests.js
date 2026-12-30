@@ -53,6 +53,12 @@ const QUESTS_DEFAULT = [
   {i:"💪",n:"30 pompes dans la journee",d:"En plusieurs series, technique propre.",diff:"easy",r:110,a:"physique"},
   {i:"🧍",n:"Tenir le gainage 1 minute",d:"Planche, corps aligne.",diff:"easy",r:110,a:"physique"},
   {i:"🚴",n:"Faire 5 km a velo",d:"Sortie tranquille.",diff:"easy",r:110,a:"physique"},
+  {i:"💪",n:"Essayer un sport nouveau (escalade, natation, boxe) une séance",d:"Une séance d'essai suffit : sors de ta routine.",diff:"easy",r:110,a:"physique"},
+  {i:"💪",n:"3 séances de mobilité de 20 minutes dans la semaine",d:"Hanches, épaules, dos, chevilles.",diff:"easy",r:110,a:"physique"},
+  {i:"💪",n:"Marche rapide de 10 km",d:"Rythme soutenu, sans longues pauses.",diff:"medium",r:200,a:"physique"},
+  {i:"💪",n:"Tenir un handstand 15 secondes au mur",d:"Poirier face au mur, corps aligné.",diff:"medium",r:200,a:"physique"},
+  {i:"💪",n:"8 heures de sommeil pendant 5 nuits de suite",d:"Écran coupé 1 h avant, chambre sombre.",diff:"medium",r:200,a:"physique"},
+  {i:"💪",n:"Courir un 5 km en moins de 25 minutes",d:"Sortie chronométrée, rythme régulier.",diff:"hard",r:330,a:"physique"},
 
   // ───── DISCIPLINE ─────
   {i:"🌅",n:"Lever avant 6h",d:"Sans telephone 1h apres.",diff:"medium",r:200,a:"discipline"},
@@ -85,6 +91,11 @@ const QUESTS_DEFAULT = [
   {i:"🔥",n:"Challenge des 30 jours",d:"Choisir 1 habitude et la tenir 30 jours sans exception.",diff:"hard",r:500,a:"discipline"},
   {i:"💯",n:"Challenge 75 Hard",d:"Le programme complet, sans jour manque.",diff:"hard",r:700,a:"discipline"},
   {i:"🛑",n:"Resister a une habitude negative 30 jours",d:"Une habitude choisie, zero rechute.",diff:"hard",r:380,a:"discipline"},
+  {i:"⏱️",n:"Planifier ta semaine le dimanche (sport, étude, prière)",d:"Des créneaux précis dans l'agenda, avec le boss de la semaine.",diff:"easy",r:110,a:"discipline"},
+  {i:"⏱️",n:"Bilan des habitudes chaque soir pendant 7 jours",d:"Deux minutes : ce qui est fait, ce qui reste, demain.",diff:"easy",r:110,a:"discipline"},
+  {i:"⏱️",n:"30 minutes de travail profond avant tout écran, 7 matins de suite",d:"Pas de téléphone, pas de messages : une seule tâche importante.",diff:"hard",r:330,a:"discipline"},
+  {i:"⏱️",n:"Zéro report de tâche pendant 3 jours",d:"Ce qui est prévu est fait, ou retiré clairement de la liste.",diff:"medium",r:200,a:"discipline"},
+  {i:"⏱️",n:"Lever sans snooze pendant 10 jours",d:"Première alarme, debout, sans exception.",diff:"hard",r:330,a:"discipline"},
 
   // ───── NUTRITION ─────
   {i:"🥗",n:"Journee nutrition parfaite",d:"Zero sucre, zero grignotage.",diff:"medium",r:180,a:"nutrition"},
@@ -115,6 +126,12 @@ const QUESTS_DEFAULT = [
   {i:"🧑‍🍳",n:"Recevoir quelqu un et cuisiner pour lui",d:"Entree, plat et dessert faits maison.",diff:"hard",r:350,a:"nutrition"},
   {i:"🥦",n:"30 jours sans sucre ajoute",d:"Etiquettes comprises.",diff:"hard",r:420,a:"nutrition"},
   {i:"🍳",n:"Cuisiner une recette jamais testee",d:"Cuisine et mange un plat nouveau.",diff:"easy",r:120,a:"nutrition"},
+  {i:"🥗",n:"Remplacer un produit transformé par sa version maison",d:"Sauce, granola, gâteau, boisson : fais-le toi-même.",diff:"easy",r:110,a:"nutrition"},
+  {i:"🥗",n:"Faire ton propre houmous, yaourt ou pain pita",d:"Une recette de base, du début à la dégustation.",diff:"easy",r:110,a:"nutrition"},
+  {i:"🥗",n:"Cuisiner une recette de 3 pays différents en 3 jours",d:"Une par jour, avec au moins un ingrédient nouveau.",diff:"medium",r:200,a:"nutrition"},
+  {i:"🥗",n:"1 protéine + 1 légume à chaque repas pendant 7 jours",d:"Aux 3 repas, sans exception.",diff:"medium",r:200,a:"nutrition"},
+  {i:"🥗",n:"Noter ton poids et tes mesures chaque semaine pendant 4 semaines",d:"Même jour, même heure, mêmes conditions.",diff:"medium",r:200,a:"nutrition"},
+  {i:"🥗",n:"Cuisiner un repas complet et équilibré pour 4 personnes",d:"Entrée, plat, dessert ou fruit : tout fait maison.",diff:"hard",r:330,a:"nutrition"},
 
   // ───── SPIRITUALITE ─────
   {i:"🙏",n:"5 prieres a l heure",d:"Exactement a l heure.",diff:"medium",r:200,a:"spiritualite"},
@@ -144,6 +161,12 @@ const QUESTS_DEFAULT = [
   {i:"📿",n:"1000 salawat en une journee",d:"Avec presence du coeur.",diff:"hard",r:280,a:"spiritualite"},
   {i:"📚",n:"Lire une biographie d un compagnon",d:"Un livre complet et 3 lecons notees.",diff:"hard",r:350,a:"spiritualite"},
   {i:"🕋",n:"Fajr a la mosquee pendant 14 jours",d:"Autant que possible, sans retard.",diff:"hard",r:420,a:"spiritualite"},
+  {i:"🕌",n:"Dire une doua de la Citadelle à chaque situation de la journée",d:"Entrer, sortir, manger, voyager… dis la bonne doua au bon moment.",diff:"easy",r:110,a:"spiritualite"},
+  {i:"🕌",n:"Lire la traduction du sens d'un juzz entier",d:"Tu lis pour comprendre, avec une idée notée par page.",diff:"medium",r:200,a:"spiritualite"},
+  {i:"🕌",n:"Raconter à quelqu'un l'histoire d'un prophète en détail",d:"Prépare-la, puis raconte-la sans lire.",diff:"medium",r:200,a:"spiritualite"},
+  {i:"🕌",n:"Mémoriser 5 versets avec leur sens et les réciter en prière",d:"Récite-les dans une prière surérogatoire.",diff:"medium",r:200,a:"spiritualite"},
+  {i:"🕌",n:"Aider une mosquée ou une association pendant 2 heures",d:"Un service concret : rangement, accueil, distribution.",diff:"medium",r:200,a:"spiritualite"},
+  {i:"🕌",n:"5 prières à l'heure, téléphone hors de portée, pendant 7 jours",d:"Dans une autre pièce, sans notifications.",diff:"hard",r:330,a:"spiritualite"},
 
   // ───── INTELLIGENCE ─────
   {i:"✍️",n:"Lettre a ton futur toi",d:"Ecris a toi-meme dans 1 an.",diff:"easy",r:120,a:"intelligence"},
@@ -173,6 +196,12 @@ const QUESTS_DEFAULT = [
   {i:"📚",n:"Lire 3 livres de non-fiction en 30 jours",d:"Avec une fiche par livre.",diff:"hard",r:380,a:"intelligence"},
   {i:"♟️",n:"500 puzzles tactiques en 7 jours",d:"Environ 70 par jour.",diff:"hard",r:350,a:"intelligence"},
   {i:"📰",n:"Publier un article ou un post reel",d:"Ecrit, relu et mis en ligne.",diff:"hard",r:300,a:"intelligence"},
+  {i:"📚",n:"Apprendre à lire un relevé bancaire ou un bilan simple",d:"Comprends chaque ligne : revenus, charges, solde.",diff:"easy",r:110,a:"intelligence"},
+  {i:"📚",n:"Résumer un chapitre de droit ou de finance en une page",d:"Avec 3 exemples concrets de la vie quotidienne.",diff:"medium",r:200,a:"intelligence"},
+  {i:"📚",n:"Un article de fond par jour pendant 7 jours, avec l'idée notée",d:"Un vrai article long, pas un titre de réseau social.",diff:"medium",r:200,a:"intelligence"},
+  {i:"📚",n:"Analyser une partie de maître d'échecs coup par coup",d:"Devine le coup avant de le voir, puis comprends l'idée.",diff:"medium",r:200,a:"intelligence"},
+  {i:"📚",n:"15 expressions d'anglais avancé apprises et employées",d:"Employées à l'écrit ou à l'oral, pas seulement lues.",diff:"medium",r:200,a:"intelligence"},
+  {i:"📚",n:"Un problème de logique ou de maths par jour pendant 7 jours",d:"Même difficile : cherche avant de regarder la solution.",diff:"medium",r:200,a:"intelligence"},
 
   // ───── MENTAL ─────
   {i:"🧊",n:"Douche froide 5min",d:"5 min eau froide.",diff:"medium",r:150,a:"mental"},
@@ -207,6 +236,13 @@ const QUESTS_DEFAULT = [
   {i:"🧊",n:"Finir la douche en eau froide 30 secondes",d:"Respiration calme.",diff:"easy",r:110,a:"mental"},
   {i:"📱",n:"1 heure sans telephone",d:"Telephone dans une autre piece.",diff:"easy",r:110,a:"mental"},
   {i:"🤫",n:"10 minutes de silence complet",d:"Assis, sans rien faire.",diff:"easy",r:110,a:"mental"},
+  {i:"🧠",n:"Écrire ta journée idéale dans 5 ans, en détail",d:"Où tu te réveilles, ce que tu fais, avec qui, de l'heure du lever au coucher.",diff:"easy",r:110,a:"mental"},
+  {i:"🧠",n:"7 jours à une seule tâche à la fois (zéro multitâche)",d:"Une tâche, un onglet, un écran, jusqu'à la fin.",diff:"medium",r:200,a:"mental"},
+  {i:"🧠",n:"Bilan écrit : les 3 plus grosses erreurs de l'année et leurs leçons",d:"Pour chacune : ce qui s'est passé, pourquoi, ce que tu changes.",diff:"medium",r:200,a:"mental"},
+  {i:"🧠",n:"Marcher seul au lever du soleil, sans téléphone",d:"Au moins 30 minutes, pour te réveiller autrement.",diff:"medium",r:200,a:"mental"},
+  {i:"🧠",n:"Lire une biographie de quelqu'un qui a surmonté un grand échec",d:"Au moins 100 pages, avec 3 phrases retenues.",diff:"medium",r:200,a:"mental"},
+  {i:"🧠",n:"Prendre la décision difficile que tu repousses, et l'assumer",d:"Décide, agis, et accepte les conséquences sans te justifier.",diff:"hard",r:330,a:"mental"},
+  {i:"🧠",n:"Dormir à heure fixe pendant 14 jours (écart maximum 30 min)",d:"Même heure de coucher et de lever, sans exception.",diff:"hard",r:330,a:"mental"},
 
   // ───── SOCIAL ─────
   {i:"💬",n:"Discussion islamique",d:"Echange serieux sur un sujet islamique.",diff:"medium",r:170,a:"social"},
@@ -235,6 +271,14 @@ const QUESTS_DEFAULT = [
   {i:"🛑",n:"Dire non a ce que tu ne veux pas",d:"Poliment mais clairement.",diff:"hard",r:320,a:"social"},
   {i:"⚖️",n:"Defendre calmement ton point de vue",d:"Un vrai desaccord, sans elever la voix.",diff:"hard",r:340,a:"social"},
   {i:"🕊️",n:"Reparer une relation tendue",d:"Faire le premier pas.",diff:"hard",r:380,a:"social"},
+  {i:"🤝",n:"Écouter quelqu'un 20 minutes sans l'interrompre ni donner de conseils",d:"Écoute vraiment : pas de téléphone, pas de solution toute faite.",diff:"easy",r:110,a:"social"},
+  {i:"🤝",n:"Écrire une lettre de gratitude à un proche (plus de 10 lignes)",d:"Dis-lui précisément ce qu'il ou elle t'a apporté, et envoie-la.",diff:"medium",r:200,a:"social"},
+  {i:"🤝",n:"Demander un conseil à quelqu'un que tu admires",d:"Prépare une vraie question, écoute la réponse, remercie.",diff:"medium",r:200,a:"social"},
+  {i:"🤝",n:"Présenter 2 personnes de ton entourage qui devraient se connaître",d:"Explique pourquoi, et organise la mise en relation.",diff:"medium",r:200,a:"social"},
+  {i:"🤝",n:"Rendre visite à une personne isolée ou malade",d:"Un moment de présence, sans regarder ton téléphone.",diff:"medium",r:200,a:"social"},
+  {i:"🤝",n:"Présenter ton projet à 3 personnes et noter leurs retours",d:"Trois personnes différentes, trois retours écrits.",diff:"hard",r:330,a:"social"},
+  {i:"🤝",n:"Négocier un prix, un délai ou un service, poliment et sans crier",d:"Une vraie demande, avec des arguments, dans le calme.",diff:"hard",r:330,a:"social"},
+  {i:"🤝",n:"Rejoindre ou organiser une activité de groupe (sport, étude, bénévolat)",d:"Une première séance suffit, mais en vrai, avec d'autres.",diff:"hard",r:330,a:"social"},
 
   // ───── EXECUTION ─────
   {i:"🎯",n:"3 objectifs du mois",d:"Precis, mesurables, ecrits.",diff:"easy",r:120,a:"execution"},
@@ -265,5 +309,13 @@ const QUESTS_DEFAULT = [
   {i:"💼",n:"Creer une offre de service et la proposer",d:"La rediger et l envoyer a 3 personnes.",diff:"hard",r:360,a:"execution"},
   {i:"⌨️",n:"Coder 30 minutes par jour pendant 14 jours",d:"Un petit projet qui avance.",diff:"hard",r:380,a:"execution"},
   {i:"💰",n:"Epargner 10% de tes revenus pendant 3 mois",d:"Virement automatique chaque mois.",diff:"hard",r:400,a:"execution"},
-  {i:"🏢",n:"Creer une micro-entreprise",d:"Statut, SIRET et premier devis.",diff:"hard",r:500,a:"execution"}
+  {i:"🏢",n:"Creer une micro-entreprise",d:"Statut, SIRET et premier devis.",diff:"hard",r:500,a:"execution"},
+  {i:"🛠️",n:"Mettre ton CV ou ton profil professionnel à jour",d:"Expériences, compétences, projets récents : relu et enregistré.",diff:"easy",r:110,a:"execution"},
+  {i:"🛠️",n:"Faire un devis ou une facture propre pour un service",d:"Même fictif : mentions, prix, délais, modèle réutilisable.",diff:"easy",r:110,a:"execution"},
+  {i:"🛠️",n:"Écrire un plan d'affaires d'une page pour une idée",d:"Problème, client, offre, prix, première action.",diff:"medium",r:200,a:"execution"},
+  {i:"🛠️",n:"Automatiser une tâche répétitive (script, raccourci, modèle)",d:"Une tâche que tu fais chaque semaine et qui doit se faire toute seule.",diff:"medium",r:200,a:"execution"},
+  {i:"🛠️",n:"Finir un projet de bricolage ou de réparation commencé",d:"Pas un nouveau projet : termine celui qui traîne.",diff:"medium",r:200,a:"execution"},
+  {i:"🛠️",n:"Obtenir un premier retour client ou testeur sur ton projet",d:"Un vrai utilisateur, un vrai avis, noté.",diff:"hard",r:330,a:"execution"},
+  {i:"🛠️",n:"Mettre en ligne la page d'un projet (site, profil, portfolio)",d:"Accessible par un lien, relue sur téléphone.",diff:"hard",r:330,a:"execution"},
+  {i:"🛠️",n:"Un mois de suivi de budget sans aucun jour manqué",d:"Chaque dépense notée, chaque soir.",diff:"hard",r:330,a:"execution"}
 ];
