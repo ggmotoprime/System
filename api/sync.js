@@ -13,11 +13,16 @@ function sameCode(a, b) {
   return A.length === B.length && timingSafeEqual(A, B);
 }
 
+// Limite les essais de code : au-delà de 8 échecs en 10 minutes, on refuse tout (par instance du serveur)
+const FAILS = { n: 0, since: 0 };
+function tooManyFails() {
+  const now = Date.now();
+  if (now - FAILS.since > 600000) { FAILS.n = 0; FAILS.since = now; }
+  return FAILS.n >= 8;
+}
+
 export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  if (req.method === 'OPTIONS') return res.status(200).end();
+  // Pas d'en-têtes CORS : l'app appelle ce serveur depuis son propre site, les autres sites sont refusés par le navigateur.
   if (req.method !== 'POST') return res.status(405).json({ error: 'Méthode non autorisée.' });
 
   const code  = process.env.SYNC_CODE;
@@ -26,10 +31,13 @@ export default async function handler(req, res) {
   if (!code || !url || !token) return res.status(503).json({ error: 'Synchronisation non configurée sur le serveur.' });
 
   const { action, pass, baseTs, payload } = req.body || {};
+  if (tooManyFails()) return res.status(429).json({ error: 'Trop d\'essais. Réessaie dans quelques minutes.' });
   if (!sameCode(pass, code)) {
+    FAILS.n++;
     await new Promise(r => setTimeout(r, 600));          // ralentit les essais au hasard
     return res.status(401).json({ error: 'Code incorrect.' });
   }
+  FAILS.n = 0;
 
   async function redis(cmd) {
     const r = await fetch(url, {
